@@ -377,7 +377,7 @@ function LoginForm() {
               <input
                 required
                 type="email"
-                placeholder="e.g. it.admin@nwuchas.edu.zm"
+                placeholder={`e.g. admin@${brand.email.split('@')[1] || 'stratoscampus.io'}`}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-[#007B99] focus:ring-2 focus:ring-[#007B99]/20 focus:outline-none transition shadow-2xs font-medium"
@@ -404,17 +404,18 @@ function LoginForm() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#007B99] px-5 py-3 text-xs font-extrabold text-white shadow-md hover:bg-[#00627a] active:bg-[#004f63] transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              style={{ backgroundColor: brand.primaryColor }}
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold text-white shadow-md hover:opacity-95 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {busy ? (
                 <>
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  <span>Authenticating with NWUCHAS Directory…</span>
+                  <span>Authenticating with {brand.shortName}…</span>
                 </>
               ) : (
                 <>
                   <LogIn size={15} />
-                  <span>Sign in to NWUCHAS-CMIS</span>
+                  <span>Sign in to {brand.shortName}</span>
                 </>
               )}
             </button>

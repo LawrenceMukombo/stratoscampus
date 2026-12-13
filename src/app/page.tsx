@@ -1,24 +1,21 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/server/auth';
 import { hasPermission } from '@/server/authorization';
 import { ContentCardService } from '@/server/services/content.service';
+import { BrandingService } from '@/server/services/branding.service';
 import { LandingPageContent } from '@/components/content/LandingPageContent';
-
-/**
- * North Western University College of Health and Applied Sciences (NWUCHAS)
- * Statutorily accredited healthcare tertiary programmes:
- * - Diploma in Registered Nursing
- * - Diploma in Clinical Medicine
- * Campuses: Manyama, Lumwana, Zambia
- */
-
-export const metadata = {
-  title: 'North Western University College of Health and Applied Sciences (NWUCHAS)',
-  description:
-    'Official Portal of North Western University College of Health and Applied Sciences (NWUCHAS) in Manyama, Lumwana, Zambia. NMCZ & HPCZ accredited training in Registered Nursing, Clinical Medicine, and Public Health.',
-};
+import { PLATFORM_BRAND } from '@/lib/branding';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await BrandingService.getBrandConfig();
+  return {
+    title: `${brand.institutionName} (${brand.shortName}) — ${brand.terminology.commandCenterLabel}`,
+    description: `${brand.tagline} Powered by ${PLATFORM_BRAND.productName}.`,
+  };
+}
 
 function checkUserCanEdit(session: any): boolean {
   if (!session) return false;
@@ -36,9 +33,10 @@ function checkUserCanEdit(session: any): boolean {
   return hasPermission(session, 'content:manage');
 }
 
-export default async function PublicCollegeLandingPage() {
+export default async function PublicInstitutionLandingPage() {
   const cookieStore = cookies();
   const token =
+    cookieStore.get('stratos_session')?.value ||
     cookieStore.get('nwuchas_cmis_session')?.value ||
     cookieStore.get('edusphere_session')?.value ||
     cookieStore.get('token')?.value;

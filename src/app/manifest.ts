@@ -1,20 +1,21 @@
 import { MetadataRoute } from 'next';
+import { PLATFORM_BRAND } from '@/lib/branding';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'North Western University College of Health and Applied Sciences — CMIS',
-    short_name: 'NWUCHAS CMIS',
+    name: `${PLATFORM_BRAND.productName} — Adaptive Training Institution OS`,
+    short_name: PLATFORM_BRAND.productShortName,
     description:
-      'Enterprise College Management Information System for North Western University College of Health and Applied Sciences (NWUCHAS), Manyama, Lumwana, Zambia.',
+      'Universal, offline-first, white-label management operating system for TVET, vocational, higher education, and corporate training institutions.',
     start_url: '/',
-    id: 'zm.edu.nwuc.cmis',
+    id: 'io.stratoscampus.os',
     display: 'standalone',
-    background_color: '#0a192f',
-    theme_color: '#007B99',
+    background_color: '#0B1F3A',
+    theme_color: '#0F4C81',
     orientation: 'portrait',
     scope: '/',
-    lang: 'en-ZM',
-    categories: ['education', 'productivity', 'health-sciences'],
+    lang: 'en',
+    categories: ['education', 'productivity', 'business'],
     icons: [
       {
         src: '/icons/icon-192.svg',
@@ -31,27 +32,27 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Clinical Rotations & Logbooks',
-        url: '/modules/clinical-learning',
-        description: 'Track hospital rotations, competencies, and clinical logbooks',
+        name: 'Brand & Customization Studio',
+        url: '/settings/branding',
+        description: 'Customize institution branding, logo, presets, and terminology',
         icons: [{ src: '/icons/icon-192.svg', sizes: '192x192' }],
       },
       {
-        name: 'Academic Delivery & Timetable',
+        name: 'Programmes & Assessments',
         url: '/modules/academics',
-        description: 'Manage tertiary programmes, course modules, and rosters',
+        description: 'Manage training programmes, cohorts, and competency assessments',
         icons: [{ src: '/icons/icon-192.svg', sizes: '192x192' }],
       },
       {
-        name: 'Student & Sponsor Portal',
-        url: '/modules/parent-portal',
-        description: 'View statements, results releases, and institutional notices',
+        name: 'Workshops & Practicals',
+        url: '/modules/clinical-learning',
+        description: 'Track practical logbooks, industrial attachments, and supervisor sign-offs',
         icons: [{ src: '/icons/icon-192.svg', sizes: '192x192' }],
       },
       {
-        name: 'Admissions & Enrolment',
+        name: 'Admissions & Intake',
         url: '/modules/admissions',
-        description: 'Review applications and process health sciences enrolment',
+        description: 'Review applications, screen candidates, and process enrolments',
         icons: [{ src: '/icons/icon-192.svg', sizes: '192x192' }],
       },
     ],

@@ -3,14 +3,17 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { LogIn, ShieldCheck, ArrowLeft, KeyRound, AlertCircle, CheckCircle2, HeartPulse } from 'lucide-react';
-import { NwuchasLogo, NwuchasEmblemSvg, NWUCHAS_IDENTITY } from '@/components/NwuchasLogo';
+import { LogIn, ShieldCheck, ArrowLeft, KeyRound, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
+import { BrandLogo } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
+import { PLATFORM_BRAND } from '@/lib/branding';
 import { SYSTEM_VERSION } from '@/config/version';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get('redirect');
+  const { brand, t } = useBrand();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -267,38 +270,47 @@ function LoginForm() {
       {/* Top Brand Banner */}
       <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#007B99] transition">
+          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition">
             <ArrowLeft size={16} />
-            <span>Return to College Portal</span>
+            <span>Return to Institution Portal</span>
           </Link>
-          <div className="flex items-center gap-1.5 rounded-full bg-[#EC008C]/10 border border-[#EC008C]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#EC008C]">
-            <HeartPulse size={12} className="animate-pulse" />
-            <span>Healthcare CMIS</span>
+          <div
+            className="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+            style={{
+              backgroundColor: `${brand.primaryColor}14`,
+              borderColor: `${brand.primaryColor}35`,
+              color: brand.primaryColor,
+            }}
+          >
+            <Sparkles size={12} />
+            <span>{brand.shortName}</span>
           </div>
         </div>
 
         <div className="mt-4 flex flex-col items-center text-center">
-          <NwuchasLogo variant="crest" size="md" />
+          <BrandLogo variant="crest" size="md" />
         </div>
       </div>
 
       {/* Main Login Card */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-md relative overflow-hidden">
-        {/* Accent Top Border Ribbon: Teal-blue, Lime-green, Pink */}
+        {/* Dynamic Brand Accent Ribbon */}
         <div className="absolute top-0 left-0 right-0 h-1.5 flex">
-          <div className="h-full flex-1 bg-[#007B99]" />
-          <div className="h-full flex-1 bg-[#8DC63F]" />
-          <div className="h-full w-12 bg-[#EC008C]" />
+          <div className="h-full flex-1" style={{ backgroundColor: brand.primaryColor }} />
+          <div className="h-full flex-1" style={{ backgroundColor: brand.secondaryColor }} />
+          <div className="h-full w-14" style={{ backgroundColor: brand.accentColor }} />
         </div>
 
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight">Staff & Student Sign-In</h1>
+            <h1 className="text-lg font-black text-slate-900 tracking-tight">
+              Staff & {t.learnerSingular} Sign-In
+            </h1>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Integrated Campus Management Information System
+              {t.commandCenterLabel}
             </p>
           </div>
-          <span className="rounded-full bg-[#8DC63F]/15 border border-[#8DC63F]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#5c8426]">
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800">
             Secure RBAC
           </span>
         </div>
@@ -466,11 +478,11 @@ function LoginForm() {
         {/* Institutional Trust Footer */}
         <div className="mt-6 border-t border-slate-100 pt-4 flex flex-col items-center gap-2 text-center">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-            <ShieldCheck size={14} className="text-[#007B99]" />
+            <ShieldCheck size={14} style={{ color: brand.primaryColor }} />
             <span>Protected by Institutional Access Controls & Role Gating</span>
           </div>
           <p className="text-[10px] text-slate-400">
-            North Western University College of Health and Applied Sciences • {NWUCHAS_IDENTITY.address}
+            {brand.institutionName} • {brand.city}, {brand.country}
           </p>
         </div>
       </div>
@@ -478,39 +490,58 @@ function LoginForm() {
   );
 }
 
+function LoginFooter() {
+  const { brand } = useBrand();
+  return (
+    <footer
+      className="sticky bottom-0 z-30 text-slate-200 py-1.5 px-3 md:px-5 font-semibold border-t border-white/10 shadow-[0_-4px_16px_rgba(0,0,0,0.12)] w-full overflow-hidden"
+      style={{ backgroundColor: brand.headerBgColor }}
+    >
+      <div className="w-full flex items-center justify-between gap-x-3 text-[clamp(9px,0.75vw,12px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar">
+        <span className="shrink-0 font-bold text-white">
+          © {new Date().getFullYear()} {brand.institutionName}
+        </span>
+        <span className="opacity-40">•</span>
+        <span
+          className="rounded-full px-2 py-0.5 text-[10px] font-black tracking-wider shrink-0 text-white"
+          style={{ backgroundColor: brand.primaryColor }}
+        >
+          {SYSTEM_VERSION.version}
+        </span>
+        <span className="opacity-40">•</span>
+        <span className="shrink-0">{brand.city}, {brand.country}</span>
+        <span className="opacity-40">•</span>
+        <a href={`mailto:${brand.email}`} className="underline hover:text-white shrink-0">
+          {brand.email}
+        </a>
+        {brand.customSettings.poweredByVisible && (
+          <>
+            <span className="opacity-40">•</span>
+            <span className="shrink-0 text-slate-300">
+              Powered by <strong className="text-white">{PLATFORM_BRAND.productName}</strong>
+            </span>
+          </>
+        )}
+      </div>
+    </footer>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/30 to-lime-50/20 flex flex-col justify-between">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100/50 to-slate-50 flex flex-col justify-between">
       <main className="flex-1 px-4 py-12 flex items-center justify-center">
-        <Suspense fallback={
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-sm">
-            Loading NWUCHAS Authentication Portal…
-          </div>
-        }>
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-sm">
+              Loading Authentication Portal…
+            </div>
+          }
+        >
           <LoginForm />
         </Suspense>
       </main>
-
-      {/* Authentic Signature Lime Green Footer Bar Matching nwuc.edu.zm - Static/Sticky Bottom Bar */}
-      <footer className="sticky bottom-0 z-30 bg-[#8DC63F] text-slate-950 py-1.5 px-3 md:px-5 font-bold border-t border-[#7ab332] shadow-[0_-4px_16px_rgba(0,0,0,0.12)] w-full overflow-hidden">
-        <div className="w-full flex items-center justify-between gap-x-2 text-[clamp(8px,0.76vw,12.5px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar font-bold text-slate-950">
-          <span className="shrink-0">
-            © 2026 North Western University College of Health and Applied Sciences. All rights reserved.
-          </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="rounded-full bg-slate-950 text-white px-2 py-0.5 text-[clamp(7.5px,0.7vw,10.5px)] font-black tracking-wider shrink-0">
-            {SYSTEM_VERSION.version}
-          </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="shrink-0">Plot 511/518 Shilenda Road, Manyama, Lumwana, Zambia</span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="shrink-0">
-            Hotlines/WhatsApp: <strong>0964240051 / 0955550051 / 0979000051 / 0974896096 / 0974240051</strong>
-          </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <a href="mailto:info@nwuc.edu.zm" className="underline hover:text-slate-950 shrink-0">info@nwuc.edu.zm</a>
-        </div>
-      </footer>
+      <LoginFooter />
     </div>
   );
 }

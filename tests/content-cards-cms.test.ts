@@ -5,27 +5,24 @@ import { ContentCardService } from '../src/server/services/content.service';
 import { hasPermission } from '../src/server/authorization';
 import { prisma } from '../src/server/db';
 
-describe('NWUCHAS Institutional Content Cards & CMS System', () => {
-  it('has comprehensive statutory cards registered for landing and about sections', () => {
-    expect(DEFAULT_CONTENT_CARDS.length).toBeGreaterThanOrEqual(18);
+describe('StratosCampus Institutional Content Cards & CMS System', () => {
+  it('has default white-label cards registered for landing hero, vision, and programmes', () => {
+    expect(DEFAULT_CONTENT_CARDS.length).toBeGreaterThanOrEqual(8);
 
     const heroCard = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'hero_main');
     expect(heroCard).toBeDefined();
-    expect(heroCard?.title).toContain('Empowering the Next Generation');
+    expect(heroCard?.title).toContain('Equipping Modern Workforce Talent');
     expect(heroCard?.sectionKey).toBe('hero');
 
-    const rnCard = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_rn');
-    expect(rnCard).toBeDefined();
-    expect(rnCard?.title).toBe('Diploma in Registered Nursing (RN)');
-    expect(rnCard?.badge).toBe('NMCZ Accredited');
+    const prog1 = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_1');
+    expect(prog1).toBeDefined();
+    expect(prog1?.sectionKey).toBe('programmes');
 
-    const clinMedCard = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_coe');
-    expect(clinMedCard).toBeDefined();
-    expect(clinMedCard?.title).toBe('Diploma in Clinical Medicine (COG)');
+    const prog2 = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_2');
+    expect(prog2).toBeDefined();
 
-    const pubHealthCard = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_ph');
-    expect(pubHealthCard).toBeDefined();
-    expect(pubHealthCard?.title).toBe('Diploma in Public Health');
+    const prog3 = DEFAULT_CONTENT_CARDS.find((c) => c.cardKey === 'prog_3');
+    expect(prog3).toBeDefined();
   });
 
   it('enforces RBAC content:manage permissions strictly', () => {
@@ -49,11 +46,11 @@ describe('NWUCHAS Institutional Content Cards & CMS System', () => {
     const orgId = org?.id || 'test-org-id';
 
     const { cards, cardDict } = await ContentCardService.getCardsForPage(orgId, 'landing');
-    expect(cards.length).toBeGreaterThanOrEqual(18);
+    expect(cards.length).toBeGreaterThanOrEqual(8);
     expect(cardDict['hero_main']).toBeDefined();
     expect(cardDict['hero_main'].cardKey).toBe('hero_main');
     expect(cardDict['vision']).toBeDefined();
-    expect(cardDict['step_1']).toBeDefined();
+    expect(cardDict['prog_1']).toBeDefined();
   });
 
   it('upserts a card override and returns the merged card accurately', async () => {
@@ -114,7 +111,7 @@ describe('NWUCHAS Institutional Content Cards & CMS System', () => {
 
     // Verify reset reverts to default
     const resetResult = await ContentCardService.getCardsForPage(org.id, 'landing');
-    expect(resetResult.cardDict['hero_main'].title).toBe('Empowering the Next Generation of Healthcare Pioneers');
+    expect(resetResult.cardDict['hero_main'].title).toBe('Equipping Modern Workforce Talent with Industry-Ready Skills');
     expect(resetResult.cardDict['hero_main'].isCustomized).toBe(false);
   });
 });

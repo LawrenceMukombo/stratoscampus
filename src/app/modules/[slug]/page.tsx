@@ -59,10 +59,10 @@ export default async function ModuleWorkspace({
   const module = findNwuchasModule(params.slug);
   if (!module) {
     return (
-      <main className="p-8 text-slate-100">
+      <main className="p-8 text-slate-700">
         Module not found.{' '}
-        <Link className="text-cyan-300" href="/">
-          Return to NWUCHAS-CMIS
+        <Link className="font-semibold text-sky-700 underline" href="/">
+          Return to StratosCampus
         </Link>
       </main>
     );

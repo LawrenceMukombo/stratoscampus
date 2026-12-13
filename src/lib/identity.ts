@@ -1,52 +1,47 @@
-export const NWUCHAS_IDENTITY = {
-  name: 'North Western University College of Health and Applied Sciences',
-  shortName: 'NWUCHAS',
-  campusName: 'Lumwana Campus',
-  legalName: 'North Western University College of Health and Applied Sciences Limited',
-  address: 'Plot 511/518 Shilenda Road, Manyama, Lumwana, Zambia',
-  plotNumber: 'Plot 511/518',
-  street: 'Shilenda Road',
-  area: 'Manyama, Lumwana',
-  district: 'Kalumbila District',
-  province: 'North-Western Province',
-  country: 'Zambia',
-  established: 2017,
-  primaryPhone: '0964240051',
-  internationalPhone: '+260 964 240051',
-  phoneLines: [
-    '0964240051',
-    '0955550051',
-    '0979000051',
-    '0974896096',
-    '0974240051',
-  ],
-  whatsapp: '0955550051',
-  whatsappLines: [
-    '0955550051',
-    '0964240051',
-    '0979000051',
-    '0974896096',
-    '0974240051',
-  ],
-  email: 'info@nwuc.edu.zm',
-  admissionsEmail: 'admissions@nwuc.edu.zm',
-  website: 'nwuc.edu.zm',
-  websiteUrl: 'https://nwuc.edu.zm',
-  facebook: 'facebook.com/NWUCHAS',
-  accreditations: [
-    'Higher Education Authority (HEA)',
-    'Nursing and Midwifery Council of Zambia (NMCZ)',
-    'Health Professions Council of Zambia (HPCZ)',
-  ],
+// src/lib/identity.ts
+// StratosCampus — Default Universal Institutional Identity (with backward-compatible alias)
+
+import { DEFAULT_BRAND_CONFIG } from './branding';
+
+export const INSTITUTION_IDENTITY = {
+  name: DEFAULT_BRAND_CONFIG.institutionName,
+  shortName: DEFAULT_BRAND_CONFIG.shortName,
+  campusName: `${DEFAULT_BRAND_CONFIG.city} Main ${DEFAULT_BRAND_CONFIG.terminology.campusSingular}`,
+  legalName: DEFAULT_BRAND_CONFIG.legalName,
+  address: `${DEFAULT_BRAND_CONFIG.address}, ${DEFAULT_BRAND_CONFIG.city}, ${DEFAULT_BRAND_CONFIG.country}`,
+  plotNumber: DEFAULT_BRAND_CONFIG.address,
+  street: DEFAULT_BRAND_CONFIG.address,
+  area: DEFAULT_BRAND_CONFIG.city,
+  district: DEFAULT_BRAND_CONFIG.city,
+  province: DEFAULT_BRAND_CONFIG.region,
+  country: DEFAULT_BRAND_CONFIG.country,
+  established: DEFAULT_BRAND_CONFIG.establishedYear,
+  primaryPhone: DEFAULT_BRAND_CONFIG.supportPhone,
+  internationalPhone: DEFAULT_BRAND_CONFIG.supportPhone,
+  phoneLines: [DEFAULT_BRAND_CONFIG.supportPhone],
+  whatsapp: DEFAULT_BRAND_CONFIG.whatsapp,
+  whatsappLines: [DEFAULT_BRAND_CONFIG.whatsapp],
+  email: DEFAULT_BRAND_CONFIG.email,
+  admissionsEmail: DEFAULT_BRAND_CONFIG.admissionsEmail,
+  website: DEFAULT_BRAND_CONFIG.websiteUrl.replace(/^https?:\/\//, ''),
+  websiteUrl: DEFAULT_BRAND_CONFIG.websiteUrl,
+  facebook: 'stratoscampus',
+  accreditations: DEFAULT_BRAND_CONFIG.accreditations.map((a) => a.name),
   colors: {
-    tealBlue: '#007B99',
-    tealBlueDark: '#00627a',
-    limeGreen: '#8DC63F',
-    limeGreenDark: '#72a330',
-    pulsePink: '#EC008C',
-    navyHeader: '#0b2545',
+    primary: DEFAULT_BRAND_CONFIG.primaryColor,
+    secondary: DEFAULT_BRAND_CONFIG.secondaryColor,
+    accent: DEFAULT_BRAND_CONFIG.accentColor,
+    tealBlue: DEFAULT_BRAND_CONFIG.primaryColor,
+    tealBlueDark: DEFAULT_BRAND_CONFIG.headerBgColor,
+    limeGreen: DEFAULT_BRAND_CONFIG.secondaryColor,
+    limeGreenDark: DEFAULT_BRAND_CONFIG.secondaryColor,
+    pulsePink: DEFAULT_BRAND_CONFIG.accentColor,
+    navyHeader: DEFAULT_BRAND_CONFIG.headerBgColor,
     slateDark: '#334155',
   },
 } as const;
 
-export type NwuchasIdentity = typeof NWUCHAS_IDENTITY;
+// Backward-compatible export alias so existing modules continue working seamlessly
+export const NWUCHAS_IDENTITY = INSTITUTION_IDENTITY;
+export type InstitutionIdentity = typeof INSTITUTION_IDENTITY;
+export type NwuchasIdentity = InstitutionIdentity;

@@ -30,9 +30,10 @@ import {
   is2FAVerifiedForSession,
 } from '@/lib/authPermissions';
 import { formatCleanEnum } from '@/lib/formatters';
-import { NWUCHAS_IDENTITY } from './NwuchasLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 export function TopWelcomeBanner() {
+  const { brand } = useBrand();
   const [currentUser, setCurrentUser] = useState<UserSecurityProfile>(() => INITIAL_SECURITY_USERS[0]);
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [showRoleSwitcher, setShowRoleSwitcher] = useState(false);
@@ -122,7 +123,12 @@ export function TopWelcomeBanner() {
 
   return (
     <>
-      <div className="w-full border-b border-slate-200 bg-gradient-to-r from-slate-900 via-[#0b2545] to-[#004f63] text-white text-xs py-2 px-3 sm:px-6 select-none z-40 relative shadow-sm">
+      <div
+        className="w-full border-b border-slate-200 text-white text-xs py-2 px-3 sm:px-6 select-none z-40 relative shadow-sm"
+        style={{
+          background: `linear-gradient(90deg, ${brand.headerBgColor} 0%, ${brand.primaryColor} 100%)`,
+        }}
+      >
         <div className="w-full flex flex-wrap items-center justify-between gap-3">
           
           {/* Left: User Avatar, Welcome Greeting, Clean Role Badge & Profile Trigger */}
@@ -185,7 +191,7 @@ export function TopWelcomeBanner() {
                         <div className="p-2 border-b border-slate-800 flex items-center justify-between">
                           <div>
                             <span className="font-extrabold text-white text-xs tracking-wide">Switch Staff Account (Dev RBAC)</span>
-                            <p className="text-[10px] text-slate-400">NWUCHAS College Leadership & Staff</p>
+                            <p className="text-[10px] text-slate-400">{brand.shortName} Leadership & Staff</p>
                           </div>
                           <button
                             type="button"

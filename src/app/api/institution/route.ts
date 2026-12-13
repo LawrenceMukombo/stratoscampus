@@ -5,7 +5,6 @@ import { prisma } from '@/server/db';
 import {
   canAdministerInstitution,
   institutionProfileSchema,
-  isDedicatedInstitutionCode,
 } from '@/server/institution';
 
 function sessionFromRequest(request: Request) {
@@ -17,13 +16,13 @@ function forbidden(message: string) {
   return NextResponse.json({ success: false, message }, { status: 403 });
 }
 
-/** Read the caller's sole NWUCHAS institution; no caller may choose an organisation ID. */
+/** Read the caller's active tenant institution; no caller may choose another organisation ID. */
 export async function GET(request: Request) {
   const session = sessionFromRequest(request);
-  if (!session?.organisationId) return forbidden('An authenticated NWUCHAS session is required.');
+  if (!session?.organisationId) return forbidden('An authenticated institution session is required.');
 
   const institution = await prisma.organisation.findFirst({
-    where: { id: session.organisationId, code: 'NWUCHAS', isActive: true },
+    where: { id: session.organisationId, isActive: true },
     select: {
       id: true,
       code: true,
@@ -43,15 +42,15 @@ export async function GET(request: Request) {
     },
   });
 
-  if (!institution) return forbidden('This session is not attached to the dedicated NWUCHAS institution.');
+  if (!institution) return forbidden('This session is not attached to an active institution.');
   return NextResponse.json({ success: true, data: institution });
 }
 
-/** Update the one institution profile with a server-side audit event. */
+/** Update the active tenant institution profile with a server-side audit event. */
 export async function PATCH(request: Request) {
   const session = sessionFromRequest(request);
   if (!session?.organisationId || !canAdministerInstitution(session.role as SystemRole)) {
-    return forbidden('Only authorised NWUCHAS institution administrators may update this profile.');
+    return forbidden('Only authorised institution administrators may update this profile.');
   }
 
   const parsed = institutionProfileSchema.safeParse(await request.json());
@@ -63,11 +62,11 @@ export async function PATCH(request: Request) {
   }
 
   const existing = await prisma.organisation.findFirst({
-    where: { id: session.organisationId, code: 'NWUCHAS', isActive: true },
+    where: { id: session.organisationId, isActive: true },
     select: { id: true, code: true },
   });
-  if (!existing || !isDedicatedInstitutionCode(existing.code)) {
-    return forbidden('This session is not attached to the dedicated NWUCHAS institution.');
+  if (!existing) {
+    return forbidden('This session is not attached to an active institution.');
   }
 
   const institution = await prisma.$transaction(async (tx) => {
@@ -79,7 +78,7 @@ export async function PATCH(request: Request) {
         action: 'INSTITUTION_PROFILE_UPDATED',
         entityType: 'Organisation',
         entityId: existing.id,
-        detailsJson: JSON.stringify({ changedFields: Object.keys(parsed.data), source: 'NWUCHAS_M1' }),
+        detailsJson: JSON.stringify({ changedFields: Object.keys(parsed.data), source: 'STRATOSCAMPUS_INSTITUTION' }),
       },
     });
     return updated;

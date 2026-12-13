@@ -18,19 +18,17 @@ describe('Phase 2: Public Landing Site & Clean Application Journey Verification'
     expect(stuNum1).not.toBe(stuNum2);
   });
 
-  it('verifies that public landing page content contains official NWUCHAS identity and no school-era EduSphere fixtures', async () => {
+  it('verifies that public landing page uses dynamic StratosCampus white-label branding and no legacy school fixtures', async () => {
     const fs = await import('fs');
     const landingContent = fs.readFileSync('src/app/page.tsx', 'utf-8');
 
-    // Must contain official institutional name and key programmes
-    expect(landingContent).toContain('North Western University College of Health and Applied Sciences');
-    expect(landingContent).toContain('NWUCHAS');
-    expect(landingContent).toContain('Diploma in Registered Nursing');
-    expect(landingContent).toContain('Diploma in Clinical Medicine');
-    expect(landingContent).toContain('Manyama');
-    expect(landingContent).toContain('Lumwana');
+    // Must use dynamic BrandingService + PLATFORM_BRAND + ContentCardService
+    expect(landingContent).toContain('BrandingService');
+    expect(landingContent).toContain('PLATFORM_BRAND');
+    expect(landingContent).toContain('ContentCardService');
+    expect(landingContent).toContain('LandingPageContent');
 
-    // Must NOT contain school-era or legacy LMS concepts
+    // Must NOT contain school-era or legacy LMS fixtures
     expect(landingContent).not.toContain('EduSphere');
     expect(landingContent).not.toContain('Legacy School');
     expect(landingContent).not.toContain('Headteacher');

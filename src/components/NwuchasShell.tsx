@@ -23,6 +23,7 @@ import {
   Lock,
   Menu,
   MessageSquareText,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -38,52 +39,75 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { UniversalSearchModal } from '@/components/search/UniversalSearchModal';
 import { TopWelcomeBanner } from '@/components/TopWelcomeBanner';
-import { NwuchasEmblemSvg } from '@/components/NwuchasLogo';
+import { BrandEmblemSvg } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
+import { PLATFORM_BRAND, TenantBrandConfig } from '@/lib/branding';
 import { TwoFactorChallengeModal } from '@/components/auth/TwoFactorChallengeModal';
 import { isSensitiveModule, getSensitiveModulePolicy } from '@/lib/sensitiveModules';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
 import { InactivityAutoLockWidget, QuickPinTopBarButton } from '@/components/security/InactivityTimeoutProvider';
 import { SYSTEM_VERSION } from '@/config/version';
 
-type NavigationItem = { href: string; label: string; icon: LucideIcon; isSensitive?: boolean };
+type ModuleToggleKey = keyof TenantBrandConfig['enabledModules'];
+type NavigationItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  isSensitive?: boolean;
+  moduleKey?: ModuleToggleKey;
+};
 type NavigationGroup = { label: string; items: NavigationItem[] };
 
-const groups: NavigationGroup[] = [
-  {
-    label: 'Academic & learners',
-    items: [
-      { href: '/modules/admissions', label: 'Admissions & candidate portal', icon: UsersRound, isSensitive: true },
-      { href: '/modules/academics', label: 'Academics & examinations', icon: BookOpenCheck },
-      { href: '/modules/attendance', label: 'Attendance & engagement', icon: ClipboardCheck },
-      { href: '/modules/clinical-learning', label: 'Clinical learning', icon: HeartPulse },
-    ],
-  },
-  {
-    label: 'Operations & finance',
-    items: [
-      { href: '/modules/finance', label: 'Finance & payments', icon: WalletCards, isSensitive: true },
-      { href: '/modules/hr', label: 'Staff & HR', icon: UsersRound, isSensitive: true },
-      { href: '/modules/operations', label: 'Campus operations', icon: Building2 },
-      { href: '/modules/assets', label: 'Asset register', icon: Wrench, isSensitive: true },
-    ],
-  },
-  {
-    label: 'Core & executive',
-    items: [
-      { href: '/modules/communications', label: 'Communications', icon: MessageSquareText },
-      { href: '/modules/documents', label: 'Documents', icon: FileText },
-      { href: '/modules/calendar', label: 'Academic calendar', icon: CalendarDays },
-    ],
-  },
-  {
-    label: 'Portals & administration',
-    items: [
-      { href: '/modules/parent-portal', label: 'Student & sponsor portal', icon: GraduationCap },
-      { href: '/modules/administration', label: 'Administration & settings', icon: Settings2, isSensitive: true },
-      { href: '/modules/integration-status', label: 'Integrations & compliance', icon: ShieldCheck },
-    ],
-  },
-];
+function buildNavigationGroups(brand: TenantBrandConfig): NavigationGroup[] {
+  const t = brand.terminology;
+  const enabled = brand.enabledModules;
+
+  const rawGroups: NavigationGroup[] = [
+    {
+      label: `Academic & ${t.learnerPlural.toLowerCase()}`,
+      items: [
+        { href: '/modules/admissions', label: t.admissionsLabel, icon: UsersRound, isSensitive: true, moduleKey: 'admissions' },
+        { href: '/modules/academics', label: `${t.programmePlural} & assessments`, icon: BookOpenCheck, moduleKey: 'academics' },
+        { href: '/modules/attendance', label: 'Attendance & engagement', icon: ClipboardCheck, moduleKey: 'attendance' },
+        { href: '/modules/clinical-learning', label: t.practicalModuleLabel, icon: HeartPulse, moduleKey: 'practicalLearning' },
+      ],
+    },
+    {
+      label: 'Operations & finance',
+      items: [
+        { href: '/modules/finance', label: 'Finance & payments', icon: WalletCards, isSensitive: true, moduleKey: 'finance' },
+        { href: '/modules/hr', label: `${t.instructorPlural}, staff & HR`, icon: UsersRound, isSensitive: true, moduleKey: 'hr' },
+        { href: '/modules/operations', label: `${t.campusSingular} operations`, icon: Building2, moduleKey: 'operations' },
+        { href: '/modules/assets', label: 'Equipment & asset register', icon: Wrench, isSensitive: true, moduleKey: 'assets' },
+      ],
+    },
+    {
+      label: 'Core & communications',
+      items: [
+        { href: '/modules/communications', label: 'Communications', icon: MessageSquareText, moduleKey: 'communications' },
+        { href: '/modules/documents', label: 'Official documents', icon: FileText, moduleKey: 'documents' },
+        { href: '/modules/calendar', label: 'Training calendar', icon: CalendarDays, moduleKey: 'calendar' },
+      ],
+    },
+    {
+      label: 'Portals & customization',
+      items: [
+        { href: '/modules/parent-portal', label: t.sponsorPortalLabel, icon: GraduationCap, moduleKey: 'portal' },
+        { href: '/settings/branding', label: 'Brand & customization studio', icon: Palette },
+        { href: '/settings/licensing', label: 'Licensing & plans', icon: KeyRound, isSensitive: true },
+        { href: '/modules/administration', label: 'Administration & settings', icon: Settings2, isSensitive: true },
+        { href: '/modules/integration-status', label: 'Integrations & compliance', icon: ShieldCheck, moduleKey: 'integrations' },
+      ],
+    },
+  ];
+
+  return rawGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.moduleKey || enabled[item.moduleKey] !== false),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -91,6 +115,8 @@ function isActive(pathname: string, href: string) {
 
 export function NwuchasShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { brand, t } = useBrand();
+  const groups = buildNavigationGroups(brand);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -262,13 +288,19 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <Link href="/portal/executive" className="flex min-w-0 items-center gap-3 group">
-            <NwuchasEmblemSvg size={38} className="group-hover:scale-105 transition-transform" />
+            <BrandEmblemSvg size={38} className="group-hover:scale-105 transition-transform" />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-bold tracking-wide text-[#0b2545]">
-                NWUCHAS-CMIS
+              <span
+                className="block truncate text-sm font-bold tracking-wide"
+                style={{ color: brand.headerBgColor }}
+              >
+                {brand.shortName}
               </span>
-              <span className="block truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#007B99]">
-                College command centre
+              <span
+                className="block truncate text-[10px] font-extrabold uppercase tracking-[0.16em]"
+                style={{ color: brand.primaryColor }}
+              >
+                {t.commandCenterLabel}
               </span>
             </span>
           </Link>
@@ -278,12 +310,12 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="group flex w-full items-center gap-3 rounded-full border border-slate-200 bg-slate-50/80 px-4 py-2 text-left text-xs font-medium text-slate-500 shadow-inner transition hover:border-cyan-500 hover:bg-white hover:text-slate-800 hover:shadow-md"
-              title="Search students, staff, courses, or ask anything in natural language (Ctrl+K)"
+              className="group flex w-full items-center gap-3 rounded-full border border-slate-200 bg-slate-50/80 px-4 py-2 text-left text-xs font-medium text-slate-500 shadow-inner transition hover:border-slate-400 hover:bg-white hover:text-slate-800 hover:shadow-md"
+              title={`Search ${t.learnerPlural.toLowerCase()}, ${t.instructorPlural.toLowerCase()}, ${t.programmePlural.toLowerCase()}, or ask anything (Ctrl+K)`}
             >
-              <Search size={15} className="text-cyan-600 transition group-hover:scale-110" />
+              <Search size={15} style={{ color: brand.primaryColor }} className="transition group-hover:scale-110" />
               <span className="flex-1 truncate">
-                <span className="font-semibold text-slate-700">Search</span> learners, faculty, courses, or ask in natural language...
+                <span className="font-semibold text-slate-700">Search</span> {t.learnerPlural.toLowerCase()}, {t.instructorPlural.toLowerCase()}, {t.programmePlural.toLowerCase()}, or ask in natural language...
               </span>
               <span className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-slate-500 shadow-xs">
                 <Sparkles size={11} className="text-amber-500 animate-pulse" />
@@ -498,12 +530,14 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
               <span className="flex items-center gap-2 font-semibold text-emerald-700">
                 <Activity size={15} /> Environment operational
               </span>
-              <p className="mt-1 text-[11px] text-slate-500">Dedicated NWUCHAS institution database.</p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {brand.shortName} • Multi-tenant isolated workspace.
+              </p>
             </div>
           ) : (
             <div
               className="mt-4 flex justify-center"
-              title="Environment operational • Dedicated NWUCHAS institution database"
+              title={`Environment operational • ${brand.institutionName}`}
             >
               <span className="relative flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -524,10 +558,12 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
               <div>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                   <div className="flex items-center gap-3">
-                    <NwuchasEmblemSvg size={32} />
+                    <BrandEmblemSvg size={32} />
                     <div>
-                      <p className="text-xs font-bold text-slate-900">NWUCHAS-CMIS</p>
-                      <p className="text-[10px] font-semibold text-cyan-700">College Command Centre</p>
+                      <p className="text-xs font-bold text-slate-900">{brand.shortName}</p>
+                      <p className="text-[10px] font-semibold" style={{ color: brand.primaryColor }}>
+                        {t.commandCenterLabel}
+                      </p>
                     </div>
                   </div>
                   <button
@@ -611,7 +647,7 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
                 <span className="flex items-center gap-2 font-semibold text-emerald-700">
                   <Activity size={14} /> Environment operational
                 </span>
-                <p className="mt-1 text-[11px] text-slate-500">Dedicated NWUCHAS institution database.</p>
+                <p className="mt-1 text-[11px] text-slate-500">{brand.shortName} isolated workspace.</p>
               </div>
             </aside>
           </div>
@@ -650,25 +686,48 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
 
-          {/* Authentic Signature Lime Green Footer Bar - Static/Sticky Bottom Bar */}
-          {/* Authentic Signature Lime Green Footer Bar - Static/Sticky Bottom Bar */}
-          <footer className="sticky bottom-0 z-20 bg-[#8DC63F] text-slate-950 py-1.5 px-3 md:px-5 font-bold border-t border-[#7ab332] shadow-[0_-2px_10px_rgba(0,0,0,0.08)] w-full overflow-hidden">
-            <div className="w-full flex items-center justify-between gap-x-2 text-[clamp(8px,0.76vw,12.5px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar font-bold text-slate-950">
-              <span className="shrink-0">
-                © 2026 North Western University College of Health and Applied Sciences. All rights reserved.
+          {/* Dynamic White-Label Institutional Footer Bar */}
+          <footer
+            className="sticky bottom-0 z-20 text-white py-1.5 px-3 md:px-5 font-semibold border-t border-white/10 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] w-full overflow-hidden"
+            style={{ backgroundColor: brand.headerBgColor }}
+          >
+            <div className="w-full flex items-center justify-between gap-x-3 text-[clamp(9px,0.75vw,12px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar text-slate-200">
+              <span className="shrink-0 font-bold text-white">
+                © {new Date().getFullYear()} {brand.institutionName}
               </span>
-              <span className="text-slate-800 opacity-60">•</span>
-              <span className="rounded-full bg-slate-950 text-white px-2 py-0.5 text-[clamp(7.5px,0.7vw,10.5px)] font-black tracking-wider shrink-0">
+              <span className="opacity-40">•</span>
+              <span
+                className="rounded-full px-2 py-0.5 text-[10px] font-black tracking-wider shrink-0 text-white"
+                style={{ backgroundColor: brand.primaryColor }}
+              >
                 {SYSTEM_VERSION.version}
               </span>
-              <span className="text-slate-800 opacity-60">•</span>
-              <span className="shrink-0">Plot 511/518 Shilenda Road, Manyama, Lumwana, Zambia</span>
-              <span className="text-slate-800 opacity-60">•</span>
-              <span className="shrink-0">
-                Hotlines/WhatsApp: <strong>0964240051 / 0955550051 / 0979000051 / 0974896096 / 0974240051</strong>
-              </span>
-              <span className="text-slate-800 opacity-60">•</span>
-              <a href="mailto:info@nwuc.edu.zm" className="underline hover:text-slate-950 shrink-0">info@nwuc.edu.zm</a>
+              {brand.city && (
+                <>
+                  <span className="opacity-40">•</span>
+                  <span className="shrink-0">{brand.city}, {brand.country}</span>
+                </>
+              )}
+              {brand.supportPhone && (
+                <>
+                  <span className="opacity-40">•</span>
+                  <span className="shrink-0">Support: <strong className="text-white">{brand.supportPhone}</strong></span>
+                </>
+              )}
+              {brand.email && (
+                <>
+                  <span className="opacity-40">•</span>
+                  <a href={`mailto:${brand.email}`} className="underline hover:text-white shrink-0">{brand.email}</a>
+                </>
+              )}
+              {brand.customSettings.poweredByVisible && (
+                <>
+                  <span className="opacity-40">•</span>
+                  <span className="shrink-0 text-slate-300">
+                    Powered by <strong className="text-white">{PLATFORM_BRAND.productName}</strong>
+                  </span>
+                </>
+              )}
             </div>
           </footer>
         </div>
@@ -693,3 +752,5 @@ export function NwuchasShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+export const StratosShell = NwuchasShell;

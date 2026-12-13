@@ -1,10 +1,11 @@
 // src/config/version.ts
 /**
- * North Western University College of Health and Applied Sciences (NWUCHAS-CMIS)
- * Central System Versioning & Release Metadata
+ * StratosCampus — Adaptive Operating System for Modern Training Institutions
+ * Central Platform Versioning & Release Metadata
  */
 
 export interface VersionInfo {
+  productName: string;
   version: string;
   buildId: string;
   releaseDate: string;
@@ -21,31 +22,40 @@ export interface VersionInfo {
 }
 
 export const SYSTEM_VERSION: VersionInfo = {
-  version: 'v2.4.0',
-  buildId: 'NWU-CMIS-2026.10-PROD',
-  releaseDate: '2026-10-27',
-  releaseName: 'Enterprise Hardening & Statutory Governance Release',
+  productName: 'StratosCampus',
+  version: 'v3.0.0',
+  buildId: 'STRATOS-OS-2026.12-WL',
+  releaseDate: '2026-12-13',
+  releaseName: 'StratosCampus Commercial White-Label & Adaptive TVET Release',
   environment: 'production',
-  institution: 'North Western University College of Health and Applied Sciences',
+  institution: 'StratosCampus Training Platform',
   accreditation: [
-    'Nursing and Midwifery Council of Zambia (NMCZ)',
-    'Health Professions Council of Zambia (HPCZ)',
-    'Higher Education Authority (HEA)',
-    'Teaching Council of Zambia (TCZ)',
+    'Multi-Institution White-Label Ready',
+    'TVET & Competency-Based Education (CBET)',
+    'Higher Education & Corporate Academy Presets',
+    'ISO 21001 Aligned Governance & Audit Trail',
   ],
   changelog: [
+    {
+      version: 'v3.0.0',
+      date: '2026-12-13',
+      title: 'StratosCampus Universal White-Label Platform & Customization Studio',
+      highlights: [
+        'Rebuilt platform as StratosCampus — adaptable by any TVET, vocational, university, corporate, or clinical training institution',
+        'Launched Live Brand & Customization Studio with custom logo upload, live CSS variable theming, and curated palettes',
+        'Added 5 one-click Institution Presets (TVET/Vocational default, University/College, Corporate Academy, Health & Clinical, Tech Bootcamp)',
+        'Introduced Adaptive Terminology Engine so navigation, portals, and certificates match each institution’s exact vocabulary',
+        'Added per-tenant Modular Feature Toggles and dynamic Accreditation/Regulator management',
+      ],
+    },
     {
       version: 'v2.4.0',
       date: '2026-10-27',
       title: 'Enterprise Security Hardening, Inactivity Auto-Lock & HR Suite',
       highlights: [
-        'Removed all mock demo applicant access chips and shortcuts for clean production operations',
-        'Added configurable inactivity security auto-lock (15s, 30s, 45s, 60s, 5m, 10m, 15m, 30m)',
-        'Implemented Quick PIN Setup and fast re-authentication for clinical & campus workstations',
-        'Enhanced HR Console with Statutory Council Licensure Tracking (NMCZ/HPCZ/TCZ) and Leave Management',
-        'Unified ECZ O-Level subject results parsing and real-time statutory 5-credit criteria validation',
-        'Added interactive Document Verification modal with auditable sign-offs and status tracking',
-        'Introduced institutional Notification Center and centralized audit logging',
+        'Added configurable inactivity security auto-lock and Quick PIN fast re-authentication',
+        'Enhanced HR Console with licensure tracking and leave management',
+        'Added interactive Document Verification modal with auditable sign-offs',
       ],
     },
     {
@@ -53,26 +63,8 @@ export const SYSTEM_VERSION: VersionInfo = {
       date: '2026-10-25',
       title: 'Double-Entry Financial Ledger & Mobile Money Collections',
       highlights: [
-        'Integrated Airtel Money & MTN Mobile Money collections and statement reconciliations',
-        'Enforced real-time double-entry student fee accounting and fee concession allocations',
-        'Automatic provisioning of system user accounts for all staff members',
-      ],
-    },
-    {
-      version: 'v2.0.0',
-      date: '2026-10-15',
-      title: 'Separation of Powers & Statutory Indexing Portals',
-      highlights: [
-        'Separation of Powers between Admissions Registry, Finance Treasury, and Academic Senate',
-        'Statutory student indexing and quota enforcement for NMCZ and HPCZ programs',
-      ],
-    },
-    {
-      version: 'v1.0.0',
-      date: '2026-09-01',
-      title: 'Core College Management Information System (CMIS) Launch',
-      highlights: [
-        'Initial deployment of NWUCHAS student records, course catalog, and campus facilities',
+        'Integrated Mobile Money collections and bank statement reconciliations',
+        'Enforced real-time double-entry learner fee accounting and sponsor billing',
       ],
     },
   ],

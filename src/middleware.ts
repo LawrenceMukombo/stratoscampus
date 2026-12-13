@@ -37,6 +37,7 @@ function isPublicPath(pathname: string, method?: string): boolean {
   if (pathname.startsWith('/api/admissions/track')) return true;
   if (pathname === '/api/admissions' && method === 'POST') return true;
   if (pathname === '/api/content/cards' && method === 'GET') return true;
+  if (pathname === '/api/branding' && method === 'GET') return true;
   if (pathname.startsWith('/icons/') || pathname.startsWith('/images/')) return true;
   return false;
 }
@@ -84,6 +85,7 @@ export function middleware(request: NextRequest) {
 
   // 3. Extract Session Token from Cookies or Authorization Header
   const sessionCookie =
+    request.cookies.get('stratos_session')?.value ||
     request.cookies.get('nwuchas_cmis_session')?.value ||
     request.cookies.get('edusphere_session')?.value;
   
@@ -100,7 +102,7 @@ export function middleware(request: NextRequest) {
         {
           success: false,
           code: 'UNAUTHENTICATED',
-          message: 'Access Denied: Authentication required. Please sign in to NWUCHAS CMIS.',
+          message: 'Access Denied: Authentication required. Please sign in to StratosCampus.',
         },
         { status: 401 }
       );

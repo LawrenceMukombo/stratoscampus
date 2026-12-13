@@ -1,4 +1,4 @@
-// EduSphere SMIS — Attendance & Offline Sync Service
+// StratosCampus — Attendance & Offline Sync Service
 import { prisma } from '../db';
 import { AttendanceStatus } from '@prisma/client';
 

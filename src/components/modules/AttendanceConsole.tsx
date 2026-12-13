@@ -405,10 +405,10 @@ export function AttendanceConsole({
       studentName: 'Sample Student',
       programme: 'Diploma in Registered Nursing',
       sessionDate: '2026-10-24',
-      reason: 'Admitted to Manyama Urban Clinic Sick Bay (Severe Malaria test confirmed)',
-      documentAttached: 'Medical_Admission_Slip_Manyama_0921.pdf',
+      reason: 'Admitted to Campus Health Clinic Sick Bay (Verified medical slip)',
+      documentAttached: 'Medical_Admission_Slip_Verified.pdf',
       status: 'APPROVED',
-      reviewedBy: 'Dr. George Silwamba',
+      reviewedBy: 'Office of the Registrar',
       reviewedAt: '2026-10-24 09:30',
     },
     {
@@ -483,7 +483,7 @@ export function AttendanceConsole({
   const [hostelLogs, setHostelLogs] = useState<any[]>([
     {
       id: 'rc-101',
-      hostelName: 'Florence Nightingale Residence (Female Hostel - Shilenda Road Campus)',
+      hostelName: 'On-Campus Female Residence',
       timestamp: '2026-10-25 21:30:00',
       warden: 'Mrs. Margaret Musonda, RN (Senior Matron)',
       inRoomCount: 104,
@@ -533,7 +533,7 @@ export function AttendanceConsole({
       studentName: 'Chilufya Banda',
       studentNumber: 'NWU-2026-0001',
       programme: 'Diploma in Clinical Medicine',
-      destination: 'Manyama Urban Clinic (OPD Triage Shift)',
+      destination: 'Approved External Training / Practical Site',
       reason: 'Clinical clerkship rotation in paediatric triage and immunisation.',
       departureTime: '2026-10-26 08:00',
       expectedReturnTime: '2026-10-26 16:30',
@@ -1001,7 +1001,7 @@ export function AttendanceConsole({
     setExcuses((prev) =>
       prev.map((e) =>
         e.id === excuseId
-          ? { ...e, status: 'APPROVED', reviewedBy: 'Dr. George Silwamba', reviewedAt: '2026-10-25 10:30' }
+          ? { ...e, status: 'APPROVED', reviewedBy: 'Office of the Registrar', reviewedAt: '2026-10-25 10:30' }
           : e
       )
     );
@@ -1030,7 +1030,7 @@ export function AttendanceConsole({
               </span>
             </div>
             <p className="text-[11px] text-slate-500">
-              Statutory Nursing & Midwifery Council of Zambia (NMCZ) & Health Professions Council of Zambia (HPCZ) Registry
+              Institutional Attendance &amp; Accreditation Compliance Registry
             </p>
           </div>
         </div>
@@ -1220,7 +1220,7 @@ export function AttendanceConsole({
             </span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500">
-            NMCZ & HPCZ Mandatory Minimum Rule
+            Institutional Mandatory Minimum Attendance Rule
           </div>
         </div>
 
@@ -2253,7 +2253,7 @@ export function AttendanceConsole({
                   Annual & Historical Statutory Attendance Broadsheet (Monthly Aggregate)
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  Official Council Examination Clearance Master Ledger (NMCZ & HPCZ Mandatory 85% Rule). Dynamically aggregated from all monthly returns.
+                  Official Examination Clearance Master Ledger (Mandatory 85% Attendance Rule). Dynamically aggregated from all monthly returns.
                 </p>
               </div>
 
@@ -2563,8 +2563,8 @@ export function AttendanceConsole({
                   <span className="inline-block rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
                     Female Residence
                   </span>
-                  <h3 className="text-base font-extrabold text-slate-900 mt-1">Florence Nightingale Residence</h3>
-                  <p className="text-xs text-slate-500">Plot 511/518 Shilenda Road Campus</p>
+                  <h3 className="text-base font-extrabold text-slate-900 mt-1">On-Campus Residence Hall</h3>
+                  <p className="text-xs text-slate-500">Main Training Campus</p>
                 </div>
                 <div className="rounded-full bg-emerald-100 p-2 text-emerald-700">
                   <ShieldCheck className="h-5 w-5" />
@@ -2912,7 +2912,7 @@ export function AttendanceConsole({
                 Statutory Attendance Analytics & 85% Examination Clearance Audit
               </h2>
               <p className="text-xs text-slate-500">
-                Longitudinal compliance analytics under Health Professions Council of Zambia (HPCZ) and Nursing & Midwifery Council of Zambia (NMCZ).
+                Longitudinal attendance compliance analytics under institutional and accrediting body standards.
               </p>
             </div>
             <button
@@ -3055,7 +3055,7 @@ export function AttendanceConsole({
           venue: sessionVenue,
           courseModule: holidayCheck.isHoliday ? `[🇿🇲 ${holidayCheck.holiday?.name}] ${moduleTitle}` : moduleTitle,
           instructor: instructorName,
-          cohortName: selectedProgramme === 'ALL' ? 'NWUCHAS Health Science Cohorts' : selectedProgramme,
+          cohortName: selectedProgramme === 'ALL' ? 'All Active Institutional Cohorts' : selectedProgramme,
           records: students.map((s) => ({
             studentNumber: s.studentNumber,
             name: s.name,

@@ -1,40 +1,33 @@
-// src/app/api/attendance/boarding/route.ts — Database-Backed Hostel Roll Calls & Exeats API
+// src/app/api/attendance/boarding/route.ts
+// Authenticated, RBAC-enforced, tenant-isolated Residence Roll-Calls & Gate Pass (Exeat) API
+
 import { NextResponse } from 'next/server';
 import { prisma } from '@/server/db';
-import { extractAuthHeader, verifyToken } from '@/server/auth';
+import { extractSessionToken, verifyToken } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 
+const ALLOWED_BOARDING_ROLES = new Set([
+  'PLATFORM_SUPER_ADMIN',
+  'INSTITUTION_ADMIN',
+  'REGISTRAR',
+  'HEADTEACHER',
+  'MATRON',
+  'WARDEN',
+  'SECURITY_OFFICER',
+]);
+
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type') || 'all';
-
-    const token = extractAuthHeader(req.headers.get('authorization'));
-    const session = token ? verifyToken(token) : null;
-
-    let orgId = session?.organisationId;
-    if (!orgId) {
-      const nwuchasOrg = await prisma.organisation.findFirst({
-        where: { code: 'NWUCHAS' },
-      });
-      orgId = nwuchasOrg?.id || null;
+    const session = verifyToken(extractSessionToken(req.headers) ?? '');
+    if (!session?.organisationId) {
+      return NextResponse.json(
+        { success: false, message: 'Authentication required to view residence attendance.', code: 'UNAUTHORIZED' },
+        { status: 401 }
+      );
     }
 
-    if (!orgId) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          rollCalls: [],
-          exeats: [],
-          summary: {
-            totalBoarders: 0,
-            activeExeatsCount: 0,
-            sickbayHeadcount: 0,
-          },
-        },
-      });
-    }
+    const orgId = session.organisationId;
 
     const records = await prisma.moduleWorkspaceRecord.findMany({
       where: {
@@ -66,7 +59,10 @@ export async function GET(req: Request) {
       });
 
     const occupiedBedsCount = await prisma.hostelAllocation.count({
-      where: { isApproved: true },
+      where: {
+        isApproved: true,
+        learner: { organisationId: orgId },
+      },
     });
 
     const activeExeats = exeats.filter((e: any) => e.securityGateStatus === 'DEPARTED');
@@ -90,38 +86,40 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const session = verifyToken(extractSessionToken(req.headers) ?? '');
+    if (!session?.organisationId) {
+      return NextResponse.json(
+        { success: false, message: 'Authentication required to record residence activity.', code: 'UNAUTHORIZED' },
+        { status: 401 }
+      );
+    }
+
+    if (!session.isSuperAdmin && !ALLOWED_BOARDING_ROLES.has(String(session.role))) {
+      return NextResponse.json(
+        { success: false, message: 'Forbidden: Only authorised residence or admin staff may manage roll calls and gate passes.', code: 'FORBIDDEN' },
+        { status: 403 }
+      );
+    }
+
+    const orgId = session.organisationId;
     const body = await req.json();
-    const token = extractAuthHeader(req.headers.get('authorization'));
-    const session = token ? verifyToken(token) : null;
-
-    let orgId = session?.organisationId;
-    if (!orgId) {
-      const nwuchasOrg = await prisma.organisation.findFirst({
-        where: { code: 'NWUCHAS' },
-      });
-      orgId = nwuchasOrg?.id || null;
-    }
-
-    if (!orgId) {
-      return NextResponse.json({ success: false, message: 'NWUCHAS Organisation not initialized.' }, { status: 400 });
-    }
 
     if (body.action === 'CREATE_EXEAT') {
-      const passNumber = `EXT-NWU-${Date.now().toString().slice(-6)}`;
+      const passNumber = `EXT-${Date.now().toString().slice(-6)}`;
       const exeatMetadata = {
         passNumber,
-        studentNumber: body.studentNumber || 'NWU-STU-0000',
+        studentNumber: body.studentNumber || 'UNASSIGNED',
         studentName: body.studentName,
-        hallName: body.hallName || 'Florence Nightingale Hall',
-        programme: body.programme || body.grade || 'Diploma in Registered Nursing',
-        reason: body.reason || 'Medical / Family visit',
-        destination: body.destination || 'Solwezi / Manyama',
+        hallName: body.hallName || 'On-Campus Residence',
+        programme: body.programme || body.grade || 'Enrolled Programme',
+        reason: body.reason || 'Authorised off-campus leave',
+        destination: body.destination || 'Off-Campus',
         guardianName: body.guardianName,
         guardianPhone: body.guardianPhone,
         departTime: body.departTime || new Date().toISOString().replace('T', ' ').slice(0, 16),
         returnDeadline: body.returnDeadline,
         securityGateStatus: 'DEPARTED',
-        approvedBy: body.approvedBy || 'Dean of Students / Hostel Warden',
+        approvedBy: `${session.firstName} ${session.lastName}`,
       };
 
       const record = await prisma.moduleWorkspaceRecord.create({
@@ -130,14 +128,25 @@ export async function POST(req: Request) {
           moduleSlug: 'hostel_exeat',
           title: `Gate Pass: ${body.studentName} (${passNumber})`,
           status: 'DEPARTED',
-          summary: `Hostel exeat pass for ${body.studentName}`,
+          summary: `Residence gate pass for ${body.studentName}`,
           metadataJson: JSON.stringify(exeatMetadata),
+        },
+      });
+
+      await prisma.auditEvent.create({
+        data: {
+          organisationId: orgId,
+          userId: session.userId,
+          action: 'RESIDENCE_EXEAT_ISSUED',
+          entityType: 'ModuleWorkspaceRecord',
+          entityId: record.id,
+          detailsJson: JSON.stringify({ passNumber, studentName: body.studentName }),
         },
       });
 
       return NextResponse.json({
         success: true,
-        message: 'Hostel security gate pass issued successfully.',
+        message: 'Residence security gate pass issued successfully.',
         data: { id: record.id, ...exeatMetadata },
       });
     }
@@ -145,7 +154,7 @@ export async function POST(req: Request) {
     if (body.action === 'UPDATE_EXEAT_STATUS') {
       const { id, passNumber, status } = body;
       const record = id
-        ? await prisma.moduleWorkspaceRecord.findUnique({ where: { id } })
+        ? await prisma.moduleWorkspaceRecord.findFirst({ where: { id, organisationId: orgId } })
         : await prisma.moduleWorkspaceRecord.findFirst({
             where: {
               organisationId: orgId,
@@ -179,9 +188,9 @@ export async function POST(req: Request) {
 
     if (body.action === 'RECORD_ROLLCALL') {
       const rollCallMetadata = {
-        hallName: body.hallName || 'Florence Nightingale Hall',
+        hallName: body.hallName || 'On-Campus Residence',
         callType: body.callType || 'EVENING_CHECK',
-        callTypeLabel: body.callTypeLabel || 'Evening Hostel Roll-Call Check',
+        callTypeLabel: body.callTypeLabel || 'Evening Residence Roll-Call Check',
         scheduledTime: body.scheduledTime || '21:00',
         date: body.date || new Date().toISOString().split('T')[0],
         totalBoarders: Number(body.totalBoarders) || 0,
@@ -189,7 +198,7 @@ export async function POST(req: Request) {
         sickbay: Number(body.sickbay) || 0,
         authorizedExeat: Number(body.authorizedExeat) || 0,
         unaccounted: Number(body.unaccounted) || 0,
-        wardenInCharge: body.wardenInCharge || 'Hostel Warden On-Duty',
+        wardenInCharge: body.wardenInCharge || `${session.firstName} ${session.lastName}`,
       };
 
       const record = await prisma.moduleWorkspaceRecord.create({
@@ -198,14 +207,14 @@ export async function POST(req: Request) {
           moduleSlug: 'hostel_rollcall',
           title: `Roll-Call: ${rollCallMetadata.hallName} (${rollCallMetadata.date}) [${Date.now()}]`,
           status: rollCallMetadata.unaccounted > 0 ? 'DISCREPANCY_FLAGGED' : 'ALL_ACCOUNTED',
-          summary: `Hostel roll-call check for ${rollCallMetadata.hallName}`,
+          summary: `Residence roll-call check for ${rollCallMetadata.hallName}`,
           metadataJson: JSON.stringify(rollCallMetadata),
         },
       });
 
       return NextResponse.json({
         success: true,
-        message: 'Hostel roll-call check logged successfully.',
+        message: 'Residence roll-call check logged successfully.',
         data: { id: record.id, ...rollCallMetadata },
       });
     }

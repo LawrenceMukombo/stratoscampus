@@ -106,6 +106,32 @@ export async function POST(request: Request) {
     }, { status: 400 });
   }
 
+  // Duplicate active application protection (prevents double-submit duplicates for same intake & programme)
+  if (parsed.data.email) {
+    const existingActive = await p.admissionApplication.findFirst({
+      where: {
+        organisationId,
+        email: { equals: parsed.data.email.toLowerCase().trim(), mode: 'insensitive' },
+        programmeChoice: parsed.data.programmeChoice,
+        intakeLabel: parsed.data.intakeLabel,
+        status: { notIn: ['WITHDRAWN', 'REJECTED', 'EXPIRED'] },
+      },
+      select: { id: true, applicationNumber: true, status: true },
+    });
+
+    if (existingActive) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'DUPLICATE_APPLICATION',
+          message: `An active application (${existingActive.applicationNumber}) already exists for this email, programme, and intake. Use the Application Tracker to continue.`,
+          data: existingActive,
+        },
+        { status: 409 }
+      );
+    }
+  }
+
   const isStaffSubmission = actor && ['INSTITUTION_ADMIN', 'ADMISSIONS_OFFICER', 'REGISTRAR'].includes(actor.role);
 
   try {

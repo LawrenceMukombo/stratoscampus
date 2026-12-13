@@ -170,21 +170,46 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     return NextResponse.json({ success: false, message: 'Application not found' }, { status: 404 });
   }
 
+  if (existing.status === 'ENROLLED') {
+    return NextResponse.json(
+      {
+        success: false,
+        code: 'ENROLLED_RECORD_LOCKED',
+        message: 'Cannot archive an already enrolled application. Use student lifecycle management instead.',
+      },
+      { status: 409 }
+    );
+  }
+
+  // Non-destructive archival (preserves full AdmissionStatusHistory & audit trail)
   await p.$transaction(async (tx: any) => {
-    // Delete status history first
-    await tx.admissionStatusHistory.deleteMany({ where: { applicationId: params.id } });
-    await tx.admissionApplication.delete({ where: { id: params.id } });
+    await tx.admissionApplication.update({
+      where: { id: params.id },
+      data: { status: 'WITHDRAWN' },
+    });
+    await tx.admissionStatusHistory.create({
+      data: {
+        organisationId: actor.organisationId!,
+        applicationId: params.id,
+        toStatus: 'WITHDRAWN',
+        changedByUserId: actor.userId,
+        reason: `Application archived/withdrawn non-destructively by ${actor.role}.`,
+      },
+    });
     await tx.auditEvent.create({
       data: {
         organisationId: actor.organisationId!,
         userId: actor.userId,
-        action: 'ADMISSION_APPLICATION_DELETED',
+        action: 'ADMISSION_APPLICATION_ARCHIVED',
         entityType: 'AdmissionApplication',
         entityId: params.id,
-        detailsJson: JSON.stringify({ applicationNumber: existing.applicationNumber, deletedBy: actor.userId }),
+        detailsJson: JSON.stringify({ applicationNumber: existing.applicationNumber, archivedBy: actor.userId }),
       },
     });
   });
 
-  return NextResponse.json({ success: true, message: `Application ${existing.applicationNumber} deleted successfully.` });
+  return NextResponse.json({
+    success: true,
+    message: `Application ${existing.applicationNumber} archived safely (audit history preserved).`,
+  });
 }

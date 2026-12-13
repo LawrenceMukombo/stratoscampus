@@ -231,11 +231,11 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
 
   // Cascading Location state for applicant residence
   const [selectedProvince, setSelectedProvince] = useState<string>('North-Western');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('Kalumbila');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('Lusaka');
 
   // Cascading Secondary School state
   const [schoolProvince, setSchoolProvince] = useState<string>('North-Western');
-  const [schoolDistrict, setSchoolDistrict] = useState<string>('Kalumbila');
+  const [schoolDistrict, setSchoolDistrict] = useState<string>('Lusaka');
   const [isCustomSchool, setIsCustomSchool] = useState(false);
   const [customSchoolName, setCustomSchoolName] = useState('');
 
@@ -259,8 +259,8 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
     phone: '',
     whatsapp: '',
     residentialAddress: '',
-    town: 'Manyama',
-    district: 'Kalumbila',
+    town: 'Lusaka',
+    district: 'Lusaka',
     province: 'North-Western',
 
     // Guardian / Next of Kin / Sponsorship
@@ -278,7 +278,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
     programmeChoice: 'Diploma in Registered Nursing',
     intakeLabel: 'January 2026',
     studyMode: 'Full-Time Campus Resident',
-    hostelPreference: 'Florence Nightingale Residence (Female Hostel - Shilenda Road Campus)',
+    hostelPreference: 'On-Campus Female Residence',
   });
 
   // Calculate live age from date of birth
@@ -610,7 +610,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
       programmeChoice: app.programmeChoice || 'Diploma in Registered Nursing',
       intakeLabel: app.intakeLabel || 'January 2026',
       sponsor: meta?.sponsor || 'Self-Sponsored / Family',
-      residentialAddress: meta?.residentialAddress || 'Plot 511/518 Shilenda Road, Manyama',
+      residentialAddress: meta?.residentialAddress || 'Not recorded',
       subjects: meta?.subjects && Array.isArray(meta.subjects) ? meta.subjects : subjects,
       notes: '',
     });
@@ -1045,7 +1045,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Enrolled & Student IDs</p>
           <p className="mt-2 text-2xl font-bold text-emerald-700">{metrics.enrolled} Matriculated</p>
           <span className="mt-2 inline-flex items-center text-xs text-slate-600">
-            <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-emerald-500" /> Quota 92.5% Filled (NMCZ/HPCZ)
+            <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-emerald-500" /> Intake Capacity Tracking Active
           </span>
         </div>
       </div>
@@ -1244,7 +1244,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
         </div>
         <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500">
           <span>Showing {rows.length} candidate applications</span>
-          <span>Integrated with NMCZ & HPCZ Statutory Indexing Portals</span>
+          <span>Integrated with Accreditation &amp; Regulatory Indexing Workflows</span>
         </div>
       </div>
 
@@ -1680,11 +1680,11 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                         onChange={(e) => setEditForm({ ...editForm, programmeChoice: e.target.value })}
                         className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
                       >
-                        <option value="Diploma in Registered Nursing">Diploma in Registered Nursing (NMCZ)</option>
-                        <option value="Diploma in Clinical Medicine">Diploma in Clinical Medicine (HPCZ)</option>
-                        <option value="Diploma in Pharmacy Technology">Diploma in Pharmacy Technology (HPCZ)</option>
-                        <option value="Diploma in Public Health">Diploma in Public Health (HPCZ)</option>
-                        <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing (Degree)</option>
+                        <option value="Diploma in Electrical & Industrial Automation">Diploma in Electrical &amp; Industrial Automation</option>
+                        <option value="Diploma in Mechanical & Heavy Equipment Maintenance">Diploma in Mechanical &amp; Heavy Equipment Maintenance</option>
+                        <option value="Diploma in Information Technology & Digital Systems">Diploma in Information Technology &amp; Digital Systems</option>
+                        <option value="Diploma in Business Administration & Enterprise">Diploma in Business Administration &amp; Enterprise</option>
+                        <option value="Certificate in Solar & Renewable Energy Systems">Certificate in Solar &amp; Renewable Energy Systems</option>
                       </select>
                     </div>
                     <div>
@@ -1757,7 +1757,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                     </div>
                     {candidateMetadata?.criteriaMet !== false ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> NMCZ / HPCZ 5-Credit Criteria Met ({candidateMetadata?.creditCount || 5} Credits)
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Entry 5-Credit Criteria Met ({candidateMetadata?.creditCount || 5} Credits)
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
@@ -1815,7 +1815,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                                 { name: 'NRC_Back_Copy_491820_11_1.pdf' },
                                 { name: 'Medical_Fitness_Examination_Report.pdf' },
                                 { name: 'Passport_Photo_White_Background.jpg' },
-                                { name: 'Barrick_Lumwana_Bursary_Award_Letter.docx' },
+                                { name: 'Sponsor_Bursary_Award_Letter.docx' },
                               ]
                           ).filter((d: any) => verifiedDocNames[d.name]).length
                         } of 6 Verified
@@ -1864,7 +1864,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                           },
                           {
                             id: `seed-doc-bursary-${selectedApplicant.id}`,
-                            name: `Barrick_Lumwana_Bursary_Award_Letter.docx`,
+                            name: `Sponsor_Bursary_Award_Letter.docx`,
                             category: 'Proof of Sponsorship / Bursary Letter',
                             size: '2.1 MB',
                             type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -1947,7 +1947,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                     <div>
                       <span className="text-slate-500">Residential Address:</span>
                       <p className="font-semibold text-slate-800">
-                        {candidateMetadata?.residentialAddress || 'Plot 511/518 Shilenda Road, Manyama, Lumwana, Zambia'}
+                        {candidateMetadata?.residentialAddress || 'Not recorded'}
                       </p>
                     </div>
                     <div>
@@ -1974,14 +1974,14 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                       <span className="text-slate-500">Statutory Professional Body:</span>
                       <p className="font-semibold text-slate-800">
                         {selectedApplicant.programmeChoice?.includes('Nursing')
-                          ? 'Nursing and Midwifery Council of Zambia (NMCZ)'
-                          : 'Health Professions Council of Zambia (HPCZ)'}
+                          ? 'Accredited Technical & Vocational Quality Authority'
+                          : 'Institutional Accreditation & Quality Assurance Board'}
                       </p>
                     </div>
                     <div>
                       <span className="text-slate-500">Accommodation Status:</span>
                       <p className="font-semibold text-slate-800">
-                        Florence Nightingale Residence (Female Hostel)
+                        On-Campus Residence (Pending Allocation)
                       </p>
                     </div>
                   </div>
@@ -2456,7 +2456,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                             required
                             value={form.town}
                             onChange={(e) => setForm({ ...form, town: e.target.value })}
-                            placeholder="e.g. Manyama / Lumwana"
+                            placeholder="e.g. Central District / Industrial Park"
                             className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
                           />
                         </div>
@@ -2492,7 +2492,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                         type="text"
                         value={form.residentialAddress}
                         onChange={(e) => setForm({ ...form, residentialAddress: e.target.value })}
-                        placeholder="e.g. Plot 511/518 Shilenda Road, Manyama, Lumwana"
+                        placeholder="e.g. Plot 100, Main Avenue"
                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
                       />
                     </div>
@@ -2585,7 +2585,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                             setCustomSchoolName(e.target.value);
                             setForm({ ...form, school: e.target.value });
                           }}
-                          placeholder="e.g. Lumwana Secondary School"
+                          placeholder="e.g. Central Technical Secondary School"
                           className="mt-1 w-full rounded-lg border border-teal-600 bg-white p-2.5 text-slate-900 text-xs outline-none"
                         />
                       </div>
@@ -2901,11 +2901,11 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                         onChange={(e) => setForm({ ...form, programmeChoice: e.target.value })}
                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
                       >
-                        <option value="Diploma in Registered Nursing">Diploma in Registered Nursing (NMCZ - 3 Years)</option>
-                        <option value="Diploma in Clinical Medicine">Diploma in Clinical Medicine (HPCZ - 3 Years)</option>
-                        <option value="Diploma in Pharmacy Technology">Diploma in Pharmacy Technology (HPCZ - 3 Years)</option>
-                        <option value="Diploma in Public Health">Diploma in Public Health (HPCZ - 3 Years)</option>
-                        <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing (Degree - 4 Years)</option>
+                        <option value="Diploma in Electrical & Industrial Automation">Diploma in Electrical &amp; Industrial Automation (2–3 Years)</option>
+                        <option value="Diploma in Mechanical & Heavy Equipment Maintenance">Diploma in Mechanical &amp; Heavy Equipment Maintenance (2–3 Years)</option>
+                        <option value="Diploma in Information Technology & Digital Systems">Diploma in Information Technology &amp; Digital Systems (2 Years)</option>
+                        <option value="Diploma in Business Administration & Enterprise">Diploma in Business Administration &amp; Enterprise (2 Years)</option>
+                        <option value="Certificate in Solar & Renewable Energy Systems">Certificate in Solar &amp; Renewable Energy Systems (1 Year)</option>
                       </select>
                     </div>
 
@@ -2955,8 +2955,8 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                       >
                         <option value="Self-Sponsored / Family">Self-Sponsored / Family</option>
                         <option value="HELSB - Higher Education Loans & Scholarships Board">HELSB (Loans & Scholarships Board)</option>
-                        <option value="Barrick Lumwana Community Bursary Scheme">Barrick Lumwana Community Bursary</option>
-                        <option value="FQM Kansanshi Mine Bursary">FQM Kansanshi Mine Bursary</option>
+                        <option value="Corporate / Employer Sponsorship">Corporate / Employer Sponsorship</option>
+                        <option value="Industry & Community Bursary Scheme">Industry &amp; Community Bursary Scheme</option>
                         <option value="Government CDF Bursary Scheme">Government CDF Bursary Scheme</option>
                         <option value="Church / NGO Scholarship">Church / NGO Scholarship</option>
                       </select>
@@ -2969,14 +2969,14 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                         onChange={(e) => setForm({ ...form, hostelPreference: e.target.value })}
                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 text-xs outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
                       >
-                        <option value="Florence Nightingale Residence (Female Hostel - Shilenda Road Campus)">
-                          Florence Nightingale Residence (Female Hostel)
+                        <option value="On-Campus Female Residence">
+                          On-Campus Female Residence
                         </option>
-                        <option value="Albert Schweitzer Residence (Male Hostel - Shilenda Road Campus)">
-                          Albert Schweitzer Residence (Male Hostel)
+                        <option value="On-Campus Male Residence">
+                          On-Campus Male Residence
                         </option>
-                        <option value="Non-Resident / Off-Campus Day Scholar in Manyama">
-                          Non-Resident / Off-Campus Day Scholar in Manyama
+                        <option value="Non-Resident / Off-Campus Day Learner">
+                          Non-Resident / Off-Campus Day Learner
                         </option>
                       </select>
                     </div>
@@ -2985,10 +2985,10 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                   {/* Admissions Officer Attestation */}
                   <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 space-y-2">
                     <span className="font-bold text-teal-900 text-xs block">
-                      Admissions Officer Attestation & Verification (ECZ & Health Professions Councils)
+                      Admissions Officer Attestation &amp; Verification
                     </span>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      I certify that I am registering this candidate under official proxy authorisation. All Grade 12 results, personal particulars, and uploaded identification documents will undergo regulatory verification against ECZ databases and NMCZ/HPCZ council criteria.
+                      I certify that I am registering this candidate under official proxy authorisation. All prior academic results, personal particulars, and uploaded identification documents will undergo institutional verification against applicable entry criteria.
                     </p>
                     <label className="flex items-center gap-2 cursor-pointer pt-1">
                       <input
@@ -3158,7 +3158,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
 
                   <div className="flex flex-wrap items-center justify-between text-[10px] font-sans text-slate-500 border-t border-slate-200 pt-2">
                     <span className="font-mono">Security Checksum: ECZ-2024-ZM-9918204-VERIFIED</span>
-                    <span className="text-emerald-700 font-bold">NMCZ / HPCZ 5-Credit Criteria Met</span>
+                    <span className="text-emerald-700 font-bold">Entry 5-Credit Criteria Met</span>
                   </div>
                 </div>
               )}
@@ -3321,7 +3321,7 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                     <p className="font-bold text-xs text-slate-900">{selectedApplicant?.firstName} {selectedApplicant?.lastName}</p>
                     <p className="text-[11px] text-slate-500">Dimensions: 35mm x 45mm • Plain White Background Compliant</p>
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      <Check className="h-3 w-3" /> NMCZ &amp; HPCZ Indexing Specification Met
+                      <Check className="h-3 w-3" /> Institutional ID Photo Specification Met
                     </span>
                   </div>
                 </div>
@@ -3330,16 +3330,15 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
               {/* Document 5: Proof of Sponsorship / Bursary Letter */}
               {(previewDoc.name.toLowerCase().includes('bursary') ||
                 previewDoc.name.toLowerCase().includes('sponsor') ||
-                previewDoc.name.toLowerCase().includes('lumwana') ||
                 previewDoc.category.toLowerCase().includes('sponsor')) && (
                 <div className="mx-auto max-w-xl rounded-lg border border-slate-300 bg-white p-6 shadow-md text-slate-900 font-sans">
                   <div className="border-b border-slate-200 pb-3 mb-4 flex items-center justify-between">
                     <div>
                       <h5 className="text-xs font-black uppercase text-amber-950">
-                        Barrick Lumwana Community Bursary Scheme
+                        Employer / Institutional Sponsorship Award Letter
                       </h5>
                       <p className="text-[10px] text-slate-600">
-                        In Partnership with North Western University College of Health and Applied Sciences
+                        Verified Sponsorship Commitment Document
                       </p>
                     </div>
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-900 border border-amber-300">
@@ -3350,17 +3349,17 @@ export function AdmissionsConsole({ initial = [] }: { initial: Application[] }) 
                   <div className="space-y-2.5 text-xs text-slate-800">
                     <p className="font-semibold text-slate-900">Dear Admissions Directorate,</p>
                     <p className="text-[11px] leading-relaxed text-slate-700">
-                      This letter certifies that candidate <strong>{selectedApplicant?.firstName} {selectedApplicant?.lastName}</strong> (NRC: {candidateMetadata?.nrc || '491820/11/1'}) has been awarded full community sponsorship for the <strong>{selectedApplicant?.programmeChoice || 'Diploma in Registered Nursing'}</strong> program.
+                      This letter certifies that candidate <strong>{selectedApplicant?.firstName} {selectedApplicant?.lastName}</strong> (ID: {candidateMetadata?.nrc || 'On file'}) has been awarded approved sponsorship for the <strong>{selectedApplicant?.programmeChoice || 'Enrolled Programme'}</strong> programme.
                     </p>
                     <div className="rounded-lg bg-slate-50 p-3 border border-slate-200 text-[11px] space-y-1">
                       <p className="font-bold text-slate-800">Sponsorship Scope &amp; Commitments:</p>
-                      <p>• 100% Tuition Fees covered for full 3-year diploma duration.</p>
-                      <p>• Accommodation and campus hostel residence fees at Florence Nightingale Hostel.</p>
-                      <p>• Clinical attachment and hospital indexing levies (NMCZ / HPCZ).</p>
+                      <p>• Approved tuition and instructional delivery fees for the programme duration.</p>
+                      <p>• Accommodation / campus facility fees where applicable.</p>
+                      <p>• Practical training, assessment, and accreditation levies.</p>
                     </div>
                     <div className="pt-2 text-[10px] text-slate-500 flex justify-between items-center border-t border-slate-200">
-                      <span>Auth: Community Relations Manager, Kalumbila Operations</span>
-                      <span className="font-mono">Ref: BARRICK-ED-2026/0491</span>
+                      <span>Authorised Sponsor Representative</span>
+                      <span className="font-mono">Ref: SPN-{new Date().getFullYear()}-VERIFIED</span>
                     </div>
                   </div>
                 </div>

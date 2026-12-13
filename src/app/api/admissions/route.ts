@@ -56,7 +56,7 @@ function session(request: Request) {
 
 export async function GET(request: Request) {
   const actor = session(request);
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     return NextResponse.json({ success: false, message: 'Sign in to access admissions records.' }, { status: 401 });
   }
   const data = await (prisma as any).admissionApplication.findMany({
@@ -74,19 +74,19 @@ export async function POST(request: Request) {
   const actor = session(request);
   const p = prisma as any;
 
-  // Resolve NWUCHAS organisation
+  // Resolve active tenant organisation
   let organisationId = actor?.organisationId;
   if (!organisationId) {
-    const org = await p.organisation.findFirst({ where: { code: 'NWUCHAS' } });
+    const org = await p.organisation.findFirst({ where: { isActive: true }, orderBy: { createdAt: 'asc' } });
     organisationId = org?.id;
   }
 
   if (!organisationId) {
-    return NextResponse.json({ success: false, message: 'NWUCHAS admissions service unavailable.' }, { status: 503 });
+    return NextResponse.json({ success: false, message: 'Admissions service unavailable: no active institution configured.' }, { status: 503 });
   }
 
   // Cross-tenant protection
-  if (actor && actor.organisationCode !== 'NWUCHAS') {
+  if (actor && actor.organisationId && actor.organisationId !== organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorised cross-institutional action.' }, { status: 403 });
   }
 
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
         if (existingUser) {
           applicantUserId = existingUser.id;
         } else {
-          const defaultPassword = 'NWUCHAS-DEV-ONLY-CHANGE-ME';
+          const defaultPassword = `STRATOS-${Date.now().toString(36).toUpperCase()}-TMP`;
           const passwordHash = await hashPassword(defaultPassword);
           const newUser = await tx.user.create({
             data: {
@@ -205,7 +205,7 @@ export async function POST(request: Request) {
           changedByUserId: actor?.userId || adminUser?.id || applicantUserId || null,
           reason: isStaffSubmission
             ? `Assisted registration by ${actor?.role}. NRC: ${parsed.data.nrc || 'N/A'}. School: ${parsed.data.school || 'N/A'}.`
-            : `Online prospective student application received via NWUCHAS portal. NRC: ${parsed.data.nrc || 'N/A'}. Intake: ${parsed.data.intakeLabel}. Notification queued for screening committee.`,
+            : `Online prospective learner application received via institutional admissions portal. ID: ${parsed.data.nrc || 'N/A'}. Intake: ${parsed.data.intakeLabel}. Notification queued for screening committee.`,
           metadataJson,
         },
       });

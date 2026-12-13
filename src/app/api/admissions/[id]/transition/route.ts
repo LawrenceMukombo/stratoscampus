@@ -116,7 +116,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     : 'ADMISSIONS_OFFICER';
 
   let actor = verifyToken(extractSessionToken(request.headers) ?? '');
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     if (process.env.NODE_ENV !== 'production') {
       const devUser =
         (await prisma.user.findFirst({
@@ -143,11 +143,14 @@ export async function POST(request: Request, { params }: { params: { id: string 
     }
   }
 
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     return NextResponse.json({ success: false, message: 'Sign in to manage admissions.' }, { status: 401 });
   }
 
-  const isAdmin = actor.role === SystemRole.INSTITUTION_ADMIN || actor.role === SystemRole.IT_ADMIN;
+  const isAdmin =
+    actor.role === SystemRole.PLATFORM_SUPER_ADMIN ||
+    actor.role === SystemRole.INSTITUTION_ADMIN ||
+    actor.role === SystemRole.IT_ADMIN;
   const admissionActor = isAdmin ? requiredRole : admissionActorRoleFor(actor.role);
 
   if (!admissionActor || (!isAdmin && !transitionPermission(actor.role, toStatus, fromStatus))) {

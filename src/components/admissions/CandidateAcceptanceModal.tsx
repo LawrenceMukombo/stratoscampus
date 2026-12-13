@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Application } from '../modules/AdmissionsConsole';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 interface CandidateAcceptanceModalProps {
   application: Application;
@@ -15,6 +16,7 @@ export function CandidateAcceptanceModal({
   onClose,
   onAccepted,
 }: CandidateAcceptanceModalProps) {
+  const { brand } = useBrand();
   const [paymentChannel, setPaymentChannel] = useState<'MTN_MONEY' | 'AIRTEL_MONEY' | 'ZANACO_BANK' | 'CASHIER'>('MTN_MONEY');
   const [amountPaid, setAmountPaid] = useState<number>(4400);
   const [paymentReference, setPaymentReference] = useState<string>('MTN-ZM-TXN-' + Math.floor(100000 + Math.random() * 900000));
@@ -187,7 +189,7 @@ export function CandidateAcceptanceModal({
                 className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-0"
               />
               <span className="text-slate-700 text-[11px] leading-tight font-medium">
-                I formally confirm acceptance of the Provisional Offer of Admission into NWUCHAS for the 2026 Academic Year and certify that the payment details provided above are accurate.
+                I formally confirm acceptance of the Provisional Offer of Admission into {brand.institutionName} for the {new Date().getFullYear()} Academic Year and certify that the payment details provided above are accurate.
               </span>
             </label>
           </div>

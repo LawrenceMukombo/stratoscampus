@@ -54,10 +54,13 @@ import { getUpcomingIntakes, AvailableIntake } from '@/lib/admissionsIntake';
 import { ProvisionalOfferLetterModal } from '@/components/admissions/ProvisionalOfferLetterModal';
 import { FinalAcceptanceLetterModal } from '@/components/admissions/FinalAcceptanceLetterModal';
 import { CandidateAcceptanceModal } from '@/components/admissions/CandidateAcceptanceModal';
-import { NwuchasLogo, NWUCHAS_IDENTITY } from '@/components/NwuchasLogo';
+import { BrandLogo } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
+import { PLATFORM_BRAND } from '@/lib/branding';
 import { SYSTEM_VERSION } from '@/config/version';
 
 export default function CandidateApplicationPortalPage() {
+  const { brand, t } = useBrand();
   const [activeMainTab, setActiveMainTab] = useState<'apply' | 'track'>('apply');
 
   // Dynamic Intake Sessions based on the current month & academic calendar
@@ -126,12 +129,12 @@ export default function CandidateApplicationPortalPage() {
   const [selectedUploadCategory, setSelectedUploadCategory] = useState<string>('Certified ECZ Statement of Results');
 
   // Cascading Location
-  const [selectedProvince, setSelectedProvince] = useState<string>('North-Western');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('Kalumbila');
+  const [selectedProvince, setSelectedProvince] = useState<string>('Lusaka');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('Lusaka');
 
   // Cascading Secondary School
-  const [schoolProvince, setSchoolProvince] = useState<string>('North-Western');
-  const [schoolDistrict, setSchoolDistrict] = useState<string>('Kalumbila');
+  const [schoolProvince, setSchoolProvince] = useState<string>('Lusaka');
+  const [schoolDistrict, setSchoolDistrict] = useState<string>('Lusaka');
   const [isCustomSchool, setIsCustomSchool] = useState(false);
   const [customSchoolName, setCustomSchoolName] = useState('');
 
@@ -391,7 +394,7 @@ export default function CandidateApplicationPortalPage() {
       setSignedInStudent(sessionData);
       setTrackedApplication(sessionData);
       try {
-        localStorage.setItem('nwuchas_candidate_session', JSON.stringify(sessionData));
+        localStorage.setItem('stratos_candidate_session', JSON.stringify(sessionData));
       } catch {}
 
       setTrackAppNumber(payload.data.applicationNumber);
@@ -406,7 +409,7 @@ export default function CandidateApplicationPortalPage() {
   // Restore candidate session on initial load if previously saved
   useEffect(() => {
     try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('nwuchas_candidate_session') : null;
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('stratos_candidate_session') : null;
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && (parsed.applicationNumber || parsed.email || parsed.nrc || parsed.phone)) {
@@ -432,7 +435,7 @@ export default function CandidateApplicationPortalPage() {
         setSignedInStudent(payload.data);
         setTrackedApplication(payload.data);
         try {
-          localStorage.setItem('nwuchas_candidate_session', JSON.stringify(payload.data));
+          localStorage.setItem('stratos_candidate_session', JSON.stringify(payload.data));
         } catch {}
       }
     } catch {}
@@ -464,7 +467,7 @@ export default function CandidateApplicationPortalPage() {
       setSignedInStudent(payload.data);
       setTrackedApplication(payload.data);
       try {
-        localStorage.setItem('nwuchas_candidate_session', JSON.stringify(payload.data));
+        localStorage.setItem('stratos_candidate_session', JSON.stringify(payload.data));
       } catch {}
 
       setShowSignInModal(false);
@@ -478,7 +481,7 @@ export default function CandidateApplicationPortalPage() {
 
   function handleCandidateSignOut() {
     try {
-      localStorage.removeItem('nwuchas_candidate_session');
+      localStorage.removeItem('stratos_candidate_session');
     } catch {}
     setSignedInStudent(null);
     setTrackedApplication(null);
@@ -516,7 +519,7 @@ export default function CandidateApplicationPortalPage() {
       setTrackedApplication(payload.data);
       setSignedInStudent(payload.data);
       try {
-        localStorage.setItem('nwuchas_candidate_session', JSON.stringify(payload.data));
+        localStorage.setItem('stratos_candidate_session', JSON.stringify(payload.data));
       } catch {}
     } catch (err: any) {
       setTrackError(err.message || 'Tracking search failed.');
@@ -532,21 +535,30 @@ export default function CandidateApplicationPortalPage() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <NwuchasLogo variant="compact" size="lg" />
+              <BrandLogo variant="compact" size="lg" />
               <div className="hidden sm:block pl-3 border-l border-slate-200">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#007B99]/30 bg-[#007B99]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#007B99]">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#007B99]" />
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                    style={{
+                      backgroundColor: `${brand.primaryColor}14`,
+                      borderColor: `${brand.primaryColor}35`,
+                      color: brand.primaryColor,
+                    }}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" style={{ color: brand.primaryColor }} />
                     Online Candidate Portal
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#5c8426]">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#8DC63F]" />
-                    NMCZ &amp; HPCZ Accredited
-                  </span>
+                  {brand.accreditations[0] && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      {brand.accreditations[0].code} Accredited
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 font-sans">
-                  <MapPin className="h-3.5 w-3.5 text-[#007B99] shrink-0" />
-                  {NWUCHAS_IDENTITY.address}
+                  <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: brand.primaryColor }} />
+                  {brand.address}, {brand.city}, {brand.country}
                 </p>
               </div>
             </div>
@@ -664,7 +676,7 @@ export default function CandidateApplicationPortalPage() {
                     Applicant &amp; System User Account Automatically Provisioned
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    You have been registered as an authorized candidate user on the NWUCHAS CMIS.
+                    You have been registered as an authorized candidate user on {brand.institutionName}.
                     {successSubmission.email && <span> Registered email: <strong className="text-slate-800">{successSubmission.email}</strong>.</span>}
                     {' '}You can sign in anytime using your application number or email to view admissions committee reviews and download offer letters.
                   </p>
@@ -719,7 +731,7 @@ export default function CandidateApplicationPortalPage() {
                         </div>
                         <p className="mt-1 text-xs text-slate-600 max-w-2xl leading-relaxed">
                           Applying automatically registers your <strong>Applicant Portal Account</strong> in the college database.
-                          Fill all 4 steps below or collapse panels as needed. Application fee: <strong>ZMW 150.00</strong> (payable via MTN MoMo, Airtel, Zamtel, Zanaco Bank, or Manyama Cashier).
+                          Fill all 4 steps below or collapse panels as needed. Application fee: <strong>{brand.currency} 150.00</strong> (payable via Mobile Money, Bank Transfer, or {t.campusSingular} Cashier).
                         </p>
                       </div>
                     </div>
@@ -999,7 +1011,7 @@ export default function CandidateApplicationPortalPage() {
                             type="text"
                             value={form.residentialAddress}
                             onChange={(e) => setForm({ ...form, residentialAddress: e.target.value })}
-                            placeholder="e.g. Manyama township, Lumwana road corridor, Kalumbila"
+                            placeholder="e.g. Plot 12, Industrial Park / Central District"
                             className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none transition shadow-xs"
                           />
                         </div>
@@ -1078,7 +1090,7 @@ export default function CandidateApplicationPortalPage() {
                             type="text"
                             value={nextOfKin.address}
                             onChange={(e) => setNextOfKin({ ...nextOfKin, address: e.target.value })}
-                            placeholder="e.g. House No. 12, Manyama Town / Solwezi"
+                            placeholder="e.g. House No. 12, Central Avenue"
                             className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none transition shadow-xs"
                           />
                         </div>
@@ -1243,7 +1255,7 @@ export default function CandidateApplicationPortalPage() {
                             </span>
                             <p className="text-[11px] text-slate-600">
                               {creditAnalysis.qualified
-                                ? 'Meets statutory NMCZ/HPCZ entry threshold (5 credits with English, Math, Biology & Science).'
+                                ? 'Meets standard institutional entry threshold (5 credits including English & Mathematics).'
                                 : 'Ensure at least 5 credits (Grades 1-6) including English, Math, Biology, and Science.'}
                             </p>
                           </div>
@@ -1562,7 +1574,7 @@ export default function CandidateApplicationPortalPage() {
                           )}
                         </h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          Accredited by NMCZ, HPCZ, and Higher Education Authority (HEA) • ZMW 150 Application Fee
+                          Accredited Training Programmes • {brand.currency} 150 Application Fee
                         </p>
                       </div>
                     </div>
@@ -1587,11 +1599,11 @@ export default function CandidateApplicationPortalPage() {
                             onChange={(e) => setForm({ ...form, programmeChoice: e.target.value })}
                             className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none transition shadow-xs"
                           >
-                            <option value="Diploma in Registered Nursing">Diploma in Registered Nursing (3 Years - NMCZ)</option>
-                            <option value="Diploma in Clinical Medicine">Diploma in Clinical Medicine (3 Years - HPCZ)</option>
-                            <option value="Diploma in Pharmacy Technology">Diploma in Pharmacy Technology (3 Years - HPCZ)</option>
-                            <option value="Diploma in Public Health">Diploma in Public Health (3 Years - HPCZ)</option>
-                            <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing (4 Years Degree)</option>
+                            <option value="Diploma in Electrical & Industrial Automation">Diploma in Electrical &amp; Industrial Automation (2–3 Years)</option>
+                            <option value="Diploma in Mechanical & Heavy Equipment Maintenance">Diploma in Mechanical &amp; Heavy Equipment Maintenance (2–3 Years)</option>
+                            <option value="Diploma in Information Technology & Digital Systems">Diploma in Information Technology &amp; Digital Systems (2 Years)</option>
+                            <option value="Diploma in Business Administration & Enterprise">Diploma in Business Administration &amp; Enterprise (2 Years)</option>
+                            <option value="Certificate in Solar & Renewable Energy Systems">Certificate in Solar &amp; Renewable Energy Systems (1 Year)</option>
                           </select>
                         </div>
 
@@ -1631,14 +1643,14 @@ export default function CandidateApplicationPortalPage() {
                             className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none transition shadow-xs"
                           >
                             <option value="">Select Accommodation Preference</option>
-                            <option value="Florence Nightingale Residence (Female Hostel - Shilenda Road Campus)">
-                              Florence Nightingale Residence (Female Hostel)
+                            <option value="On-Campus Female Residence">
+                              On-Campus Female Residence
                             </option>
-                            <option value="Albert Schweitzer Residence (Male Hostel - Shilenda Road Campus)">
-                              Albert Schweitzer Residence (Male Hostel)
+                            <option value="On-Campus Male Residence">
+                              On-Campus Male Residence
                             </option>
-                            <option value="Non-Resident / Off-Campus Day Scholar in Manyama">
-                              Non-Resident / Off-Campus Day Scholar in Manyama
+                            <option value="Non-Resident / Off-Campus Day Learner">
+                              Non-Resident / Off-Campus Day {t.learnerSingular}
                             </option>
                           </select>
                         </div>
@@ -1756,7 +1768,7 @@ export default function CandidateApplicationPortalPage() {
                               <span>Zanaco Bank Deposit</span>
                             </label>
 
-                            {/* Pay at Manyama Cashier */}
+                            {/* Pay at Campus Cashier */}
                             <label className={`flex items-center gap-2.5 rounded-lg border p-3 cursor-pointer transition text-xs font-semibold sm:col-span-2 ${
                               paymentMethod === 'PAY_AT_CASHIER'
                                 ? 'border-[#007B99] bg-[#007B99]/10 text-slate-950 ring-1 ring-[#007B99]'
@@ -1771,7 +1783,7 @@ export default function CandidateApplicationPortalPage() {
                                 className="h-4 w-4 text-[#007B99]"
                               />
                               <Building2 className="h-4 w-4 text-slate-600 shrink-0" />
-                              <span>Pay at Manyama Campus Bursar / Cashier Desk (Shilenda Road)</span>
+                              <span>Pay at {t.campusSingular} Finance / Cashier Desk</span>
                             </label>
                           </div>
                         </div>
@@ -1842,8 +1854,8 @@ export default function CandidateApplicationPortalPage() {
 
                         {paymentMethod === 'PAY_AT_CASHIER' && (
                           <div className="rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-slate-600 leading-relaxed">
-                            <strong className="block font-bold text-slate-900 mb-1">In-Person Cashier Payment at Manyama Campus</strong>
-                            You may submit your application now with status <em>Pending Cashier Verification</em>. Please visit the Bursar’s desk at Plot 511/518 Shilenda Road, Manyama, Lumwana, to settle the ZMW 150.00 and receive an official printed receipt.
+                            <strong className="block font-bold text-slate-900 mb-1">In-Person Cashier Payment at {t.campusSingular}</strong>
+                            You may submit your application now with status <em>Pending Cashier Verification</em>. Please visit the Finance Desk at {brand.address}, {brand.city}, to settle the {brand.currency} 150.00 and receive an official printed receipt.
                           </div>
                         )}
                       </div>
@@ -1855,7 +1867,7 @@ export default function CandidateApplicationPortalPage() {
                           <strong className="block font-bold text-slate-900 mb-0.5">
                             Automatic Applicant &amp; System User Account Registration
                           </strong>
-                          Submitting this application automatically provisions your candidate user account in the NWUCHAS CMIS.
+                          Submitting this application automatically provisions your candidate portal account at {brand.institutionName}.
                           You do <em>not</em> need to fill out a separate registration form. Your registered email (<strong>{form.email || 'provided contact'}</strong>)
                           and application number grant you instant access to track ECZ verification, communicate with admissions officers, and download your official Provisional Offer Letter.
                         </div>
@@ -1992,7 +2004,7 @@ export default function CandidateApplicationPortalPage() {
                   <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
                     <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">Hostel &amp; Accommodation</span>
                     <p className="font-bold text-slate-900 mt-1 truncate">
-                      {signedInStudent.metadata?.accommodation || 'Florence Nightingale Residence'}
+                      {signedInStudent.metadata?.accommodation || 'On-Campus Residence'}
                     </p>
                     <p className="text-[11px] text-slate-500">
                       Sponsor: {signedInStudent.metadata?.sponsor || 'Self-Sponsored / Family'}
@@ -2293,24 +2305,36 @@ export default function CandidateApplicationPortalPage() {
         )}
       </div>
 
-      {/* Authentic Signature Lime Green Footer Bar Matching nwuc.edu.zm - Static/Sticky Bottom Bar */}
-      <footer className="sticky bottom-0 z-40 bg-[#8DC63F] text-slate-950 py-1.5 px-3 md:px-5 font-bold border-t border-[#7ab332] shadow-[0_-4px_16px_rgba(0,0,0,0.12)] w-full overflow-hidden">
-        <div className="w-full flex items-center justify-between gap-x-2 text-[clamp(8px,0.76vw,12.5px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar font-bold text-slate-950">
-          <span className="shrink-0">
-            © 2026 North Western University College of Health and Applied Sciences. All rights reserved.
+      {/* Dynamic White-Label Institutional Footer Bar */}
+      <footer
+        className="sticky bottom-0 z-40 text-slate-200 py-1.5 px-3 md:px-5 font-semibold border-t border-white/10 shadow-[0_-4px_16px_rgba(0,0,0,0.12)] w-full overflow-hidden"
+        style={{ backgroundColor: brand.headerBgColor }}
+      >
+        <div className="w-full flex items-center justify-between gap-x-3 text-[clamp(9px,0.75vw,12px)] leading-tight whitespace-nowrap overflow-x-auto no-scrollbar">
+          <span className="shrink-0 font-bold text-white">
+            © {new Date().getFullYear()} {brand.institutionName}. All rights reserved.
           </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="rounded-full bg-slate-950 text-white px-2 py-0.5 text-[clamp(7.5px,0.7vw,10.5px)] font-black tracking-wider shrink-0">
+          <span className="opacity-40">•</span>
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-black tracking-wider shrink-0 text-white"
+            style={{ backgroundColor: brand.primaryColor }}
+          >
             {SYSTEM_VERSION.version}
           </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="shrink-0">Plot 511/518 Shilenda Road, Manyama, Lumwana, Zambia</span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <span className="shrink-0">
-            Hotlines/WhatsApp: <strong>0964240051 / 0955550051 / 0979000051 / 0974896096 / 0974240051</strong>
-          </span>
-          <span className="text-slate-800 opacity-60">•</span>
-          <a href="mailto:info@nwuc.edu.zm" className="underline hover:text-slate-950 shrink-0">info@nwuc.edu.zm</a>
+          <span className="opacity-40">•</span>
+          <span className="shrink-0">{brand.address}, {brand.city}, {brand.country}</span>
+          <span className="opacity-40">•</span>
+          <span className="shrink-0">Support: <strong className="text-white">{brand.supportPhone}</strong></span>
+          <span className="opacity-40">•</span>
+          <a href={`mailto:${brand.email}`} className="underline hover:text-white shrink-0">{brand.email}</a>
+          {brand.customSettings.poweredByVisible && (
+            <>
+              <span className="opacity-40">•</span>
+              <span className="shrink-0 text-slate-300">
+                Powered by <strong className="text-white">{PLATFORM_BRAND.productName}</strong>
+              </span>
+            </>
+          )}
         </div>
       </footer>
 

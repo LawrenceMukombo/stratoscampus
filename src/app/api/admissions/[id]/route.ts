@@ -40,7 +40,7 @@ function session(request: Request) {
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   const actor = session(request);
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }
 
@@ -62,11 +62,11 @@ export async function GET(request: Request, { params }: { params: { id: string }
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const actor = session(request);
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }
 
-  const allowedRoles = ['INSTITUTION_ADMIN', 'ADMISSIONS_OFFICER', 'REGISTRAR'];
+  const allowedRoles = ['PLATFORM_SUPER_ADMIN', 'INSTITUTION_ADMIN', 'ADMISSIONS_OFFICER', 'REGISTRAR'];
   if (!allowedRoles.includes(actor.role)) {
     return NextResponse.json({ success: false, message: 'Permission denied: Cannot edit application' }, { status: 403 });
   }
@@ -152,12 +152,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
   const actor = session(request);
-  if (!actor?.organisationId || actor.organisationCode !== 'NWUCHAS') {
+  if (!actor?.organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }
 
-  // Only Principal / INSTITUTION_ADMIN can delete an application record
-  if (actor.role !== 'INSTITUTION_ADMIN') {
+  // Only Principal / INSTITUTION_ADMIN / PLATFORM_SUPER_ADMIN can delete an application record
+  if (actor.role !== 'INSTITUTION_ADMIN' && actor.role !== 'PLATFORM_SUPER_ADMIN') {
     return NextResponse.json({ success: false, message: 'Only Institution Administrator may delete application records' }, { status: 403 });
   }
 

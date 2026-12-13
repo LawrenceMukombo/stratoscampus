@@ -277,7 +277,7 @@ export class ClinicalService {
   }
 
   /**
-   * Determine student's clinical readiness for NMCZ / HPCZ professional examinations
+   * Determine learner's practical readiness for professional / competency examinations
    */
   static async getClinicalReadiness(learnerId: string) {
     const placements = await prisma.clinicalPlacement.findMany({

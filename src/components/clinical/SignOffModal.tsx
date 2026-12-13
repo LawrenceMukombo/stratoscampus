@@ -18,11 +18,9 @@ export function SignOffModal({
 }: SignOffModalProps) {
   if (!isOpen || !entry) return null;
 
-  const [preceptorName, setPreceptorName] = useState<string>('Sr. Patricia Mwewa, RN, BScN');
-  const [councilRegNo, setCouncilRegNo] = useState<string>('NMCZ-RN-2012-04481');
-  const [feedback, setFeedback] = useState<string>(
-    'Demonstrated excellent aseptic technique and calm bedside communication with the patient.'
-  );
+  const [preceptorName, setPreceptorName] = useState<string>('');
+  const [councilRegNo, setCouncilRegNo] = useState<string>('');
+  const [feedback, setFeedback] = useState<string>('');
   const [rating, setRating] = useState<string>('EXCELLENT');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -101,7 +99,7 @@ export function SignOffModal({
 
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              Council Professional Registration # (NMCZ / HPCZ)
+              Professional Registration / License #
             </label>
             <input
               type="text"

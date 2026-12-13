@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { X, Printer, ShieldCheck, HeartPulse, Building, CheckCircle2, Award } from 'lucide-react';
+import { BrandEmblemSvg } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 interface OfficialClinicalCertificateModalProps {
   isOpen: boolean;
@@ -30,6 +32,7 @@ export function OfficialClinicalCertificateModal({
   onClose,
   certificateData,
 }: OfficialClinicalCertificateModalProps) {
+  const { brand, t } = useBrand();
   if (!isOpen) return null;
 
   const isCompleted = certificateData.totalHoursLogged >= certificateData.statutoryHoursRequired;
@@ -41,10 +44,10 @@ export function OfficialClinicalCertificateModal({
         <div className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
-              <Award className="h-4 w-4 text-emerald-600" /> Statutory Clinical Certificate
+              <Award className="h-4 w-4 text-emerald-600" /> Official {t.practicalModuleLabel} Certificate
             </span>
             <span className="text-xs text-slate-500 font-mono">
-              Ref: NWUCHAS/CLIN-CERT/{certificateData.studentNumber}
+              Ref: {brand.institutionCode}/PRAC-CERT/{certificateData.studentNumber}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -66,21 +69,23 @@ export function OfficialClinicalCertificateModal({
         {/* Certificate Body */}
         <div className="p-8 sm:p-12 print:p-0">
           {/* Header */}
-          <div className="border-b-2 border-slate-900 pb-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-cyan-700 text-white font-black text-2xl shadow-sm">
-              NW
+          <div className="border-b-2 pb-6 text-center" style={{ borderColor: brand.primaryColor }}>
+            <div className="mx-auto flex justify-center">
+              <BrandEmblemSvg size={56} />
             </div>
             <h1 className="mt-3 text-xl font-black uppercase tracking-wider text-slate-900 sm:text-2xl">
-              North Western University College of Health and Applied Sciences
+              {brand.institutionName}
             </h1>
             <p className="mt-1 text-xs font-semibold tracking-widest uppercase text-slate-600">
-              Faculty of Clinical Sciences & Nursing Studies • Office of Clinical Coordinations
+              {t.practicalModuleLabel} • Office of Practical &amp; Industry Coordination
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Accredited by Higher Education Authority (HEA) • Recognized by NMCZ & HPCZ
+              {brand.accreditations.length > 0
+                ? brand.accreditations.map((a) => a.name).join(' • ')
+                : brand.tagline}
             </p>
             <div className="mt-3 inline-block rounded-full bg-emerald-50 border border-emerald-300 px-5 py-1 text-xs font-black uppercase tracking-widest text-emerald-800">
-              Certificate of Clinical Rotations & EPA Logbook Completion
+              Certificate of {t.practicalModuleLabel} &amp; Competency Completion
             </div>
           </div>
 
@@ -181,26 +186,26 @@ export function OfficialClinicalCertificateModal({
           <div className="mt-12 grid grid-cols-3 gap-6 border-t border-slate-300 pt-6 text-center text-xs">
             <div>
               <div className="h-8 border-b border-dashed border-slate-400 font-serif italic text-slate-700 flex items-end justify-center pb-1">
-                Sr. Patricia Mwewa, RN, BScN
+                Practical Coordinator
               </div>
-              <p className="mt-1 font-bold text-slate-900">Clinical Coordinator</p>
-              <p className="text-[10px] text-slate-500">NMCZ Reg: RN/2012/04481</p>
+              <p className="mt-1 font-bold text-slate-900">Practical &amp; Placement Coordinator</p>
+              <p className="text-[10px] text-slate-500">{brand.shortName} Assessment Office</p>
             </div>
 
             <div>
               <div className="h-8 border-b border-dashed border-slate-400 font-serif italic text-slate-700 flex items-end justify-center pb-1">
-                Dr. Kelvin Silwamba
+                Head of Department
               </div>
-              <p className="mt-1 font-bold text-slate-900">Dean of Faculty & Clinical Studies</p>
+              <p className="mt-1 font-bold text-slate-900">Head of Training &amp; Practicals</p>
               <p className="text-[10px] text-slate-500">Date: {certificateData.completionDate}</p>
             </div>
 
             <div>
               <div className="h-8 border-b border-dashed border-slate-400 font-serif italic text-slate-700 flex items-end justify-center pb-1">
-                Dr. George Silwamba
+                {t.officialSignatoryName}
               </div>
-              <p className="mt-1 font-bold text-slate-900">Academic Registrar</p>
-              <p className="text-[10px] text-slate-500">Official College Audit Seal</p>
+              <p className="mt-1 font-bold text-slate-900">{t.officialSignatoryName}</p>
+              <p className="text-[10px] text-slate-500">{t.officialSignatoryTitle}</p>
             </div>
           </div>
         </div>

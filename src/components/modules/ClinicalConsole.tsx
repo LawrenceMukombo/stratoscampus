@@ -25,6 +25,7 @@ import { OfficialClinicalCertificateModal } from '../clinical/OfficialClinicalCe
 import { LogProcedureModal } from '../clinical/LogProcedureModal';
 import { SignOffModal } from '../clinical/SignOffModal';
 import { SchedulePlacementModal } from '../clinical/SchedulePlacementModal';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 export interface ClinicalConsoleProps {
   initialSites?: any[];
@@ -48,6 +49,7 @@ export function ClinicalConsole({
   initialPlacements = [],
   learners = [],
 }: ClinicalConsoleProps) {
+  const { brand, t } = useBrand();
   const [activeTab, setActiveTab] = useState<'placements' | 'logbook' | 'sites' | 'supervisors'>('placements');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [notice, setNotice] = useState<string>('');
@@ -58,260 +60,40 @@ export function ClinicalConsole({
   const [selectedEntryForSignOff, setSelectedEntryForSignOff] = useState<any | null>(null);
   const [selectedStudentForCert, setSelectedStudentForCert] = useState<any | null>(null);
 
-  // Sites list state
-  const [sites, setSites] = useState<any[]>(
-    initialSites.length > 0
-      ? initialSites
-      : [
-          {
-            id: 'site-1',
-            code: 'SOL-GEN',
-            name: 'Solwezi General Hospital',
-            siteType: 'PROVINCIAL_TERTIARY',
-            location: 'Solwezi Central, North-Western Province',
-            province: 'North-Western',
-            capacityStudents: 45,
-            contactPerson: 'Dr. Mukuka Banda, Medical Superintendent',
-            contactPhone: '+260 218 821102',
-            mouValidUntil: '2028-12-31',
-            supervisorsCount: 8,
-          },
-          {
-            id: 'site-2',
-            code: 'LUM-HOSP',
-            name: 'Lumwana First Level Hospital',
-            siteType: 'FIRST_LEVEL_HOSPITAL',
-            location: 'Lumwana Town Centre, Kalumbila District',
-            province: 'North-Western',
-            capacityStudents: 25,
-            contactPerson: 'Dr. Grace Chibwe, Clinical Director',
-            contactPhone: '+260 977 440112',
-            mouValidUntil: '2028-12-31',
-            supervisorsCount: 5,
-          },
-          {
-            id: 'site-3',
-            code: 'MAN-HC',
-            name: 'Manyama Urban Health Centre',
-            siteType: 'PRIMARY_HEALTH_CENTRE',
-            location: 'Manyama Corridor, Lumwana Road',
-            province: 'North-Western',
-            capacityStudents: 20,
-            contactPerson: 'Sister Florence Bwalya, Sister-in-Charge',
-            contactPhone: '+260 966 220194',
-            mouValidUntil: '2027-10-31',
-            supervisorsCount: 4,
-          },
-        ]
+  // Sites list state (strictly DB-backed — zero fabricated fixtures)
+  const [sites, setSites] = useState<any[]>(initialSites);
+
+  // Placements state (strictly DB-backed — zero fabricated fixtures)
+  const [placements, setPlacements] = useState<any[]>(
+    initialPlacements.map((p: any, idx: number) => ({
+      id: p.id || `pl-${idx + 1}`,
+      studentName: p.learner ? `${p.learner.firstName} ${p.learner.lastName}` : (p.studentName || t.learnerSingular),
+      studentNumber: p.learner?.studentNumber || p.studentNumber || 'PENDING',
+      councilIndexingNo: p.councilIndexingNo || 'PENDING',
+      programme: p.learner?.programme?.name || p.programme || t.programmeSingular,
+      clinicalSite: p.clinicalSite || { name: 'Assigned Partner Site', location: brand.city },
+      wardOrDept: p.wardOrDept || 'Practical Unit',
+      startDate: formatDateStr(p.startDate),
+      endDate: formatDateStr(p.endDate),
+      hoursCompleted: Number(p.hoursCompleted || 0),
+      totalHoursTarget: Number(p.totalHoursTarget || 160),
+      status: p.status || 'SCHEDULED',
+      preceptorName: p.preceptorName || 'Assigned Supervisor',
+    }))
   );
 
-  // Placements state
-  const [placements, setPlacements] = useState<any[]>(
-    initialPlacements.length > 0
-      ? initialPlacements.map((p: any, idx: number) => ({
-          id: p.id || `pl-${idx + 1}`,
-          studentName: p.learner ? `${p.learner.firstName} ${p.learner.lastName}` : (p.studentName || 'Student Trainee'),
-          studentNumber: p.learner?.studentNumber || p.studentNumber || 'NWU-2026-0001',
-          councilIndexingNo: p.councilIndexingNo || 'NMCZ/IDX/2026/0410',
-          programme: p.learner?.programme?.name || p.programme || 'Diploma in Registered Nursing',
-          clinicalSite: p.clinicalSite || { name: 'Solwezi General Hospital', location: 'Solwezi' },
-          wardOrDept: p.wardOrDept || 'General Medical Ward',
-          startDate: formatDateStr(p.startDate) || '2026-10-01',
-          endDate: formatDateStr(p.endDate) || '2026-11-15',
-          hoursCompleted: Number(p.hoursCompleted || 120),
-          totalHoursTarget: Number(p.totalHoursTarget || 160),
-          status: p.status || 'ACTIVE',
-          preceptorName: p.preceptorName || 'Sr. Patricia Mwewa, RN',
-        }))
-      : [
-    {
-      id: 'pl-1',
-      studentName: 'Brian Mulenga',
-      studentNumber: 'NWU-2026-0004',
-      councilIndexingNo: 'NMCZ/IDX/2026/0411',
-      programme: 'Diploma in Registered Nursing',
-      clinicalSite: { name: 'Solwezi General Hospital', location: 'Solwezi' },
-      wardOrDept: 'Female Medical & Surgical Ward',
-      startDate: '2026-10-01',
-      endDate: '2026-11-15',
-      hoursCompleted: 140,
-      totalHoursTarget: 160,
-      status: 'ACTIVE',
-      preceptorName: 'Sr. Patricia Mwewa, RN',
-    },
-    {
-      id: 'pl-2',
-      studentName: 'Esther Lungu',
-      studentNumber: 'NWU-2026-0005',
-      councilIndexingNo: 'NMCZ/IDX/2026/0412',
-      programme: 'Diploma in Registered Nursing',
-      clinicalSite: { name: 'Manyama Urban Health Centre', location: 'Manyama' },
-      wardOrDept: 'Maternity, Labor Ward & Antenatal Care',
-      startDate: '2026-10-01',
-      endDate: '2026-11-15',
-      hoursCompleted: 160,
-      totalHoursTarget: 160,
-      status: 'COMPLETED',
-      preceptorName: 'Sister Florence Bwalya, RN',
-    },
-    {
-      id: 'pl-3',
-      studentName: 'Emmanuel Sichone',
-      studentNumber: 'NWU-2026-0002',
-      councilIndexingNo: 'HPCZ/IDX/2026/0891',
-      programme: 'Diploma in Clinical Medicine',
-      clinicalSite: { name: 'Solwezi General Hospital', location: 'Solwezi' },
-      wardOrDept: 'Emergency, Casualty & Resuscitation Unit',
-      startDate: '2026-10-05',
-      endDate: '2026-11-20',
-      hoursCompleted: 125,
-      totalHoursTarget: 200,
-      status: 'ACTIVE',
-      preceptorName: 'Dr. Mwape Banda, MBChB',
-    },
-    {
-      id: 'pl-4',
-      studentName: 'Grace Mwape',
-      studentNumber: 'NWU-2026-0003',
-      councilIndexingNo: 'HPCZ/IDX/2026/0892',
-      programme: 'Diploma in Clinical Medicine',
-      clinicalSite: { name: 'Lumwana First Level Hospital', location: 'Lumwana' },
-      wardOrDept: 'Pediatric & Neonatal Ward',
-      startDate: '2026-10-05',
-      endDate: '2026-11-20',
-      hoursCompleted: 155,
-      totalHoursTarget: 200,
-      status: 'ACTIVE',
-      preceptorName: 'Dr. Grace Chibwe, Clinical Officer',
-    },
-    {
-      id: 'pl-5',
-      studentName: 'Chilufya Banda',
-      studentNumber: 'NWU-2026-0001',
-      councilIndexingNo: 'NMCZ/IDX/2026/0410',
-      programme: 'Diploma in Registered Nursing',
-      clinicalSite: { name: 'Solwezi General Hospital', location: 'Solwezi' },
-      wardOrDept: 'Main Operating Theatre & Recovery',
-      startDate: '2026-10-10',
-      endDate: '2026-11-25',
-      hoursCompleted: 85,
-      totalHoursTarget: 160,
-      status: 'ACTIVE',
-      preceptorName: 'Mr. John Lungu, Theatre Nurse',
-    },
-  ]);
+  // Logbook procedures state (populated via live submissions / API)
+  const [logbookEntries, setLogbookEntries] = useState<any[]>([]);
 
-  // Logbook procedures state
-  const [logbookEntries, setLogbookEntries] = useState<any[]>([
-    {
-      id: 'log-1',
-      studentName: 'Brian Mulenga',
-      studentNumber: 'NWU-2026-0004',
-      procedureCategory: 'CORE_NURSING',
-      activityCode: 'NUR-IV-CANNULATION',
-      procedureTitle: 'Intravenous Cannulation (20G) & Infusion Regimen',
-      caseSummaryDeidentified: 'Adult female presented with acute dehydration secondary to gastroenteritis. 20G IV cannula inserted on left cephalic vein on first attempt under aseptic technique.',
-      hoursLogged: 4,
-      competencySelfRating: 'PERFORMED_WITH_SUPERVISION',
-      reflection: 'Maintained strict asepsis. Verified patient ID band against medication chart before connecting IV line.',
-      isSupervisorSigned: true,
-      supervisorName: 'Sr. Patricia Mwewa, RN, BScN',
-      supervisorFeedback: 'Proficient vein selection and gentle needle insertion technique. Documented fluid balance correctly.',
-      date: '2026-10-22',
-    },
-    {
-      id: 'log-2',
-      studentName: 'Esther Lungu',
-      studentNumber: 'NWU-2026-0005',
-      procedureCategory: 'MIDWIFERY_MCH',
-      activityCode: 'MCH-PARTOGRAPH-DELIVERY',
-      procedureTitle: 'Monitoring Active Labor via Partograph & Spontaneous Delivery Assist',
-      caseSummaryDeidentified: 'Gravida 2 Para 1 at 39 weeks gestation in active phase of labor. Cervical dilation and fetal heart rate charted on WHO Partograph. Delivered live female infant (Apgar 9/10 at 5 min).',
-      hoursLogged: 8,
-      competencySelfRating: 'PERFORMED_WITH_SUPERVISION',
-      reflection: 'Monitored descent and uterine contractions carefully. Conducted active management of third stage of labor (AMTSL) smoothly.',
-      isSupervisorSigned: true,
-      supervisorName: 'Sister Florence Bwalya, Midwife',
-      supervisorFeedback: 'Excellent partograph charting. Calm conduct during delivery and prompt neonatal care.',
-      date: '2026-10-23',
-    },
-    {
-      id: 'log-3',
-      studentName: 'Emmanuel Sichone',
-      studentNumber: 'NWU-2026-0002',
-      procedureCategory: 'CLINICAL_MEDICINE',
-      activityCode: 'MED-SUTURE-LACERATION',
-      procedureTitle: 'Minor Surgical Wound Debridement & Interrupted Suture Closure',
-      caseSummaryDeidentified: 'Adult male presented with 5cm laceration on right forearm following domestic accidental trauma. Cleaned with chlorhexidine, infiltrated with 2% lignocaine, and closed with 4-0 nylon sutures.',
-      hoursLogged: 3,
-      competencySelfRating: 'PERFORMED_WITH_SUPERVISION',
-      reflection: 'Learned importance of eversion of skin edges to minimize scar formation.',
-      isSupervisorSigned: false,
-      supervisorName: null,
-      supervisorFeedback: null,
-      date: '2026-10-24',
-    },
-    {
-      id: 'log-4',
-      studentName: 'Grace Mwape',
-      studentNumber: 'NWU-2026-0003',
-      procedureCategory: 'CORE_NURSING',
-      activityCode: 'NUR-CATHETER-INSERTION',
-      procedureTitle: 'Urethral Catheterization (Foley 14Fr) under Strict Aseptic Technique',
-      caseSummaryDeidentified: 'Post-operative adult female requiring urinary drainage monitoring. Sterile field established, lubricated 14Fr Foley catheter passed and balloon inflated with 10ml sterile water.',
-      hoursLogged: 3,
-      competencySelfRating: 'PERFORMED_WITH_SUPERVISION',
-      reflection: 'Careful adherence to non-touch technique to prevent CAUTI (Catheter-Associated UTI).',
-      isSupervisorSigned: false,
-      supervisorName: null,
-      supervisorFeedback: null,
-      date: '2026-10-24',
-    },
-  ]);
-
-  // Supervisors state
-  const [supervisors, setSupervisors] = useState<any[]>([
-    {
-      id: 'sup-1',
-      fullName: 'Sr. Patricia Mwewa, RN, BScN',
-      profession: 'Senior Nursing Sister & Clinical Preceptor',
-      councilRegNumber: 'NMCZ-RN-2012-04481',
-      clinicalSiteName: 'Solwezi General Hospital',
-      department: 'Female Medical & Surgical',
-      phone: '+260 977 120944',
-      traineesSupervised: 6,
-    },
-    {
-      id: 'sup-2',
-      fullName: 'Dr. Mwape Banda, MBChB, MMed',
-      profession: 'Consultant Physician & Medical Preceptor',
-      councilRegNumber: 'HPCZ-MED-2010-01924',
-      clinicalSiteName: 'Solwezi General Hospital',
-      department: 'Emergency & Internal Medicine',
-      phone: '+260 966 331189',
-      traineesSupervised: 4,
-    },
-    {
-      id: 'sup-3',
-      fullName: 'Sister Florence Bwalya, RN, RM',
-      profession: 'Senior Midwife Preceptor',
-      councilRegNumber: 'NMCZ-RM-2015-08112',
-      clinicalSiteName: 'Manyama Urban Health Centre',
-      department: 'Maternity & Child Health',
-      phone: '+260 971 884920',
-      traineesSupervised: 4,
-    },
-    {
-      id: 'sup-4',
-      fullName: 'Mr. John Lungu, RN (Peri-Operative)',
-      profession: 'Operating Theatre Nurse Specialist',
-      councilRegNumber: 'NMCZ-RN-2014-06631',
-      clinicalSiteName: 'Solwezi General Hospital',
-      department: 'Main Theatre & Recovery',
-      phone: '+260 955 771209',
-      traineesSupervised: 3,
-    },
-  ]);
+  // Supervisors state (populated from site supervisors)
+  const [supervisors, setSupervisors] = useState<any[]>(
+    initialSites.flatMap((s: any) =>
+      (s.supervisors || []).map((sup: any) => ({
+        ...sup,
+        clinicalSiteName: s.name,
+      }))
+    )
+  );
 
   // Calculations
   const totalHoursLogged = placements.reduce((sum, p) => sum + (p.hoursCompleted || 0), 0);
@@ -320,45 +102,47 @@ export function ClinicalConsole({
   const verifiedLogbooksCount = logbookEntries.filter((l) => l.isSupervisorSigned).length;
 
   function handlePlacementCreated(newPl: any) {
+    const matchedSite = sites.find((s) => s.id === newPl.clinicalSiteId);
+    const matchedLearner = learners.find((l) => l.id === newPl.learnerId);
     const formatted = {
       id: newPl.id || `pl-${Date.now()}`,
-      studentName: 'Newly Assigned Candidate',
-      studentNumber: 'NWU-2026-0008',
-      councilIndexingNo: 'NMCZ/IDX/2026/0419',
-      programme: 'Diploma in Registered Nursing',
-      clinicalSite: { name: 'Solwezi General Hospital', location: 'Solwezi' },
-      wardOrDept: newPl.wardOrDept,
-      startDate: newPl.startDate ? new Date(newPl.startDate).toISOString().split('T')[0] : '2026-11-02',
-      endDate: newPl.endDate ? new Date(newPl.endDate).toISOString().split('T')[0] : '2026-12-18',
+      studentName: matchedLearner ? `${matchedLearner.firstName} ${matchedLearner.lastName}` : `Assigned ${t.learnerSingular}`,
+      studentNumber: matchedLearner?.studentNumber || 'PENDING',
+      councilIndexingNo: 'REGISTERED',
+      programme: matchedLearner?.programme?.name || t.programmeSingular,
+      clinicalSite: matchedSite ? { name: matchedSite.name, location: matchedSite.location } : { name: 'Assigned Partner Site', location: brand.city },
+      wardOrDept: newPl.wardOrDept || 'Practical Unit',
+      startDate: newPl.startDate ? new Date(newPl.startDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      endDate: newPl.endDate ? new Date(newPl.endDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       hoursCompleted: 0,
       totalHoursTarget: Number(newPl.totalHoursTarget || 160),
       status: 'SCHEDULED',
-      preceptorName: 'Sr. Patricia Mwewa, RN',
+      preceptorName: 'Assigned Practical Supervisor',
     };
     setPlacements([formatted, ...placements]);
-    setNotice('Hospital clinical placement scheduled successfully.');
+    setNotice(`${t.practicalModuleLabel} placement scheduled successfully.`);
     setTimeout(() => setNotice(''), 4000);
   }
 
   function handleLogbookSubmitted(entry: any) {
     const formatted = {
       id: entry.id || `log-${Date.now()}`,
-      studentName: 'Nursing Trainee',
-      studentNumber: 'NWU-2026-0004',
+      studentName: t.learnerSingular,
+      studentNumber: entry.studentNumber || 'ACTIVE',
       procedureCategory: entry.procedureCategory,
       activityCode: entry.activityCode,
       procedureTitle: entry.activityCode,
       caseSummaryDeidentified: entry.caseSummaryDeidentified,
       hoursLogged: entry.hoursLogged || 4,
       competencySelfRating: entry.competencySelfRating || 'PERFORMED_WITH_SUPERVISION',
-      reflection: entry.reflection || 'Maintained sterile technique.',
+      reflection: entry.reflection || '',
       isSupervisorSigned: false,
       supervisorName: null,
       supervisorFeedback: null,
-      date: '2026-10-24',
+      date: new Date().toISOString().split('T')[0],
     };
     setLogbookEntries([formatted, ...logbookEntries]);
-    setNotice('De-identified logbook entry recorded. Pending preceptor review and sign-off.');
+    setNotice('De-identified logbook entry recorded. Pending supervisor review and sign-off.');
     setTimeout(() => setNotice(''), 5000);
   }
 
@@ -452,7 +236,7 @@ export function ClinicalConsole({
             <span className="text-3xl font-extrabold text-slate-900">{supervisors.length}</span>
             <span className="text-xs font-semibold text-slate-500">Accredited Clinicians</span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">NMCZ & HPCZ Registered Practitioners</p>
+          <p className="mt-1 text-xs text-slate-500">Accredited Industry &amp; Practical Supervisors</p>
         </div>
       </div>
 
@@ -545,31 +329,17 @@ export function ClinicalConsole({
                         studentNumber: p.studentNumber,
                         councilIndexingNo: p.councilIndexingNo,
                         programme: p.programme,
-                        totalHoursLogged: 1620,
-                        statutoryHoursRequired: 1600,
-                        completionDate: '24 October 2026',
-                        verifiedProceduresCount: 42,
+                        totalHoursLogged: p.hoursCompleted || 0,
+                        statutoryHoursRequired: p.totalHoursTarget || 160,
+                        completionDate: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                        verifiedProceduresCount: logbookEntries.filter((l) => l.isSupervisorSigned).length,
                         rotations: [
                           {
-                            hospitalSite: 'Solwezi General Hospital',
-                            wardOrDept: 'Female Medical & Surgical Ward',
-                            hoursCompleted: 320,
-                            preceptorName: 'Sr. Patricia Mwewa, RN',
-                            standing: 'DISTINCTION',
-                          },
-                          {
-                            hospitalSite: 'Manyama Urban Health Centre',
-                            wardOrDept: 'Maternity, Labor Ward & Antenatal',
-                            hoursCompleted: 280,
-                            preceptorName: 'Sister Florence Bwalya, RM',
-                            standing: 'MERIT',
-                          },
-                          {
-                            hospitalSite: 'Lumwana First Level Hospital',
-                            wardOrDept: 'Pediatric & Neonatal Care Unit',
-                            hoursCompleted: 240,
-                            preceptorName: 'Dr. Grace Chibwe',
-                            standing: 'DISTINCTION',
+                            hospitalSite: p.clinicalSite?.name || 'Partner Site',
+                            wardOrDept: p.wardOrDept || 'Practical Unit',
+                            hoursCompleted: p.hoursCompleted || 0,
+                            preceptorName: p.preceptorName || 'Assigned Supervisor',
+                            standing: p.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS',
                           },
                         ],
                       })
@@ -618,52 +388,17 @@ export function ClinicalConsole({
                             studentNumber: p.studentNumber,
                             councilIndexingNo: p.councilIndexingNo,
                             programme: p.programme,
-                            totalHoursLogged: 1620,
-                            statutoryHoursRequired: 1600,
-                            completionDate: '24 October 2026',
-                            verifiedProceduresCount: 42,
+                            totalHoursLogged: p.hoursCompleted || 0,
+                            statutoryHoursRequired: p.totalHoursTarget || 160,
+                            completionDate: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                            verifiedProceduresCount: logbookEntries.filter((l) => l.isSupervisorSigned).length,
                             rotations: [
                               {
-                                hospitalSite: 'Solwezi General Hospital',
-                                wardOrDept: 'Female Medical & Surgical Ward',
-                                hoursCompleted: 320,
-                                preceptorName: 'Sr. Patricia Mwewa, RN',
-                                standing: 'DISTINCTION',
-                              },
-                              {
-                                hospitalSite: 'Manyama Urban Health Centre',
-                                wardOrDept: 'Maternity, Labor Ward & Antenatal',
-                                hoursCompleted: 280,
-                                preceptorName: 'Sister Florence Bwalya, RM',
-                                standing: 'MERIT',
-                              },
-                              {
-                                hospitalSite: 'Lumwana First Level Hospital',
-                                wardOrDept: 'Pediatric & Neonatal Care Unit',
-                                hoursCompleted: 240,
-                                preceptorName: 'Dr. Grace Chibwe',
-                                standing: 'DISTINCTION',
-                              },
-                              {
-                                hospitalSite: 'Solwezi General Hospital',
-                                wardOrDept: 'Main Operating Theatre & Recovery',
-                                hoursCompleted: 260,
-                                preceptorName: 'Mr. John Lungu, RN',
-                                standing: 'MERIT',
-                              },
-                              {
-                                hospitalSite: 'Solwezi General Hospital',
-                                wardOrDept: 'Emergency & Resuscitation (Casualty)',
-                                hoursCompleted: 260,
-                                preceptorName: 'Dr. Mwape Banda, MBChB',
-                                standing: 'DISTINCTION',
-                              },
-                              {
-                                hospitalSite: 'Mukinge Mission Hospital',
-                                wardOrDept: 'Community Public Health & Outreach',
-                                hoursCompleted: 260,
-                                preceptorName: 'Dr. David Tembo',
-                                standing: 'MERIT',
+                                hospitalSite: p.clinicalSite?.name || 'Partner Site',
+                                wardOrDept: p.wardOrDept || 'Practical Unit',
+                                hoursCompleted: p.hoursCompleted || 0,
+                                preceptorName: p.preceptorName || 'Assigned Supervisor',
+                                standing: p.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS',
                               },
                             ],
                           });
@@ -693,7 +428,7 @@ export function ClinicalConsole({
                 </span>
               </div>
               <p className="mt-0.5 text-[11px] text-slate-500">
-                Meets statutory NMCZ and HPCZ procedural clinical competency standards
+                Meets institutional and accrediting body practical competency standards
               </p>
             </div>
             <button

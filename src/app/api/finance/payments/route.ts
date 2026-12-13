@@ -46,7 +46,10 @@ export async function GET(request: Request) {
     const requestedLearnerId = searchParams.get('learnerId');
     const paymentMethod = searchParams.get('paymentMethod');
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
+    if (!orgId) {
+      return NextResponse.json({ success: false, message: 'Active institution session required.', code: 'UNAUTHORIZED' }, { status: 401 });
+    }
 
     const isFinanceStaff = FINANCE_STAFF_ROLES.includes(session.role as string);
     const isLearner = session.role === 'LEARNER' || Boolean(session.learnerId);
@@ -157,10 +160,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { learnerId, invoiceId, amount, paymentMethod, reference } = body;
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
+    if (!orgId) {
+      return NextResponse.json({ success: false, message: 'Active institution session required.', code: 'UNAUTHORIZED' }, { status: 401 });
+    }
     if (!orgId) {
       return NextResponse.json(
-        { success: false, message: 'NWUCHAS Organisation not found' },
+        { success: false, message: 'Active institution organisation not found' },
         { status: 400 }
       );
     }

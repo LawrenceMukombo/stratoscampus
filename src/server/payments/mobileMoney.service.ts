@@ -84,10 +84,10 @@ export class MtnMomoClient {
   static getConfig() {
     return {
       baseUrl: process.env.MTN_MOMO_API_URL || 'https://sandbox.momodeveloper.mtn.com',
-      subscriptionKey: process.env.MTN_MOMO_SUBSCRIPTION_KEY || 'mtn-momo-sub-key-nwuchas-2026',
+      subscriptionKey: process.env.MTN_MOMO_SUBSCRIPTION_KEY || 'mtn-momo-sub-key-sandbox',
       targetEnvironment: process.env.MTN_MOMO_TARGET_ENV || 'sandbox',
-      apiUser: process.env.MTN_MOMO_API_USER || 'nwuchas-api-user',
-      apiKey: process.env.MTN_MOMO_API_KEY || 'nwuchas-momo-api-key',
+      apiUser: process.env.MTN_MOMO_API_USER || 'stratos-api-user',
+      apiKey: process.env.MTN_MOMO_API_KEY || 'stratos-momo-api-key',
     };
   }
 
@@ -388,9 +388,9 @@ export class ZamtelKwachaClient {
   static getConfig() {
     return {
       baseUrl: process.env.ZAMTEL_API_URL || 'https://gateway.zamtel.co.zm/kwacha/api/v1',
-      merchantId: process.env.ZAMTEL_MERCHANT_ID || 'NWUCHAS_ZAMTEL',
-      apiKey: process.env.ZAMTEL_API_KEY || 'zamtel-kwacha-api-key-nwuchas',
-      secretKey: process.env.ZAMTEL_SECRET_KEY || 'zamtel-kwacha-secret-nwuchas',
+      merchantId: process.env.ZAMTEL_MERCHANT_ID || 'STRATOS_ZAMTEL',
+      apiKey: process.env.ZAMTEL_API_KEY || 'zamtel-kwacha-api-key-sandbox',
+      secretKey: process.env.ZAMTEL_SECRET_KEY || 'zamtel-kwacha-secret-sandbox',
     };
   }
 
@@ -554,7 +554,7 @@ export class MobileMoneyService {
         amountZMW: input.amountZMW,
         msisdn: parsedPhone.msisdn,
         externalId: intent.businessReference,
-        payerMessage: `NWUCHAS Fees: ${intent.businessReference}`,
+        payerMessage: `Tuition Fees: ${intent.businessReference}`,
         payeeNote: 'North-Western University Health Sciences',
       });
 
@@ -569,7 +569,7 @@ export class MobileMoneyService {
         transactionId: intent.businessReference,
         amountZMW: input.amountZMW,
         shortNationalPhone: parsedPhone.shortNational,
-        reference: `NWUCHAS-${intent.businessReference.slice(-6)}`,
+        reference: `STRATOS-${intent.businessReference.slice(-6)}`,
       });
 
       dispatchResult = {
@@ -582,7 +582,7 @@ export class MobileMoneyService {
       // Zamtel Kwacha
       const callbackUrl = process.env.NEXT_PUBLIC_APP_URL
         ? `${process.env.NEXT_PUBLIC_APP_URL}/api/payments/webhook`
-        : 'https://nwuchas.edu.zm/api/payments/webhook';
+        : `${process.env.NEXT_PUBLIC_APP_URL || 'https://stratoscampus.io'}/api/payments/webhook`;
 
       const zamtelRes = await ZamtelKwachaClient.requestPayment({
         reference: intent.businessReference,

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json(
         { success: false, message: 'Organisation not found', code: 'NOT_FOUND' },
@@ -110,7 +110,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
 
     // Return all cohorts with programmes and enrolled student counts
     const cohorts = await prisma.cohort.findMany({

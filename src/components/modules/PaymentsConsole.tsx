@@ -116,7 +116,7 @@ export function PaymentsConsole({
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('nwuchas_gateway_rails');
+      const saved = localStorage.getItem('stratos_gateway_rails');
       if (saved) {
         setGatewayRails(JSON.parse(saved));
       }
@@ -127,7 +127,7 @@ export function PaymentsConsole({
     const next = gatewayRails.map((r) => (r.id === updated.id ? updated : r));
     setGatewayRails(next);
     try {
-      localStorage.setItem('nwuchas_gateway_rails', JSON.stringify(next));
+      localStorage.setItem('stratos_gateway_rails', JSON.stringify(next));
     } catch (_) {}
     showNotification(`Gateway rail [${updated.name}] configuration updated successfully.`, 'success');
   }
@@ -928,7 +928,7 @@ export function PaymentsConsole({
                         <CheckCircle className="mx-auto h-10 w-10 text-emerald-600" />
                         <h4 className="mt-2 text-sm font-bold text-emerald-900">Payment Successful!</h4>
                         <p className="mt-1 text-xs text-slate-700">
-                          K{Number(simPushSent.amountZMW).toFixed(2)} paid to NWUCHAS Bursary.
+                          K{Number(simPushSent.amountZMW).toFixed(2)} paid to Institutional Finance.
                         </p>
                         <p className="mt-2 text-[10px] font-mono text-slate-500">
                           Ref: {simPushSent.providerReference || simPushSent.businessReference}
@@ -950,7 +950,7 @@ export function PaymentsConsole({
                           <p>
                             Pay <span className="font-bold text-slate-900">K{Number(simPushSent.amountZMW).toFixed(2)}</span> to:
                           </p>
-                          <p className="font-semibold text-teal-800">NWUCHAS BURSARY (Manyama)</p>
+                          <p className="font-semibold text-teal-800">INSTITUTIONAL FINANCE OFFICE</p>
                           <p className="text-[11px] text-slate-500">Ref: {simPushSent.businessReference}</p>
                         </div>
 

@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { X, Printer, ShieldCheck, WalletCards, Building, CheckCircle2 } from 'lucide-react';
-import { NwuchasEmblemSvg, NWUCHAS_IDENTITY } from '@/components/NwuchasLogo';
+import { BrandEmblemSvg } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 interface OfficialInvoiceModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export function OfficialInvoiceModal({
   onClose,
   invoice,
 }: OfficialInvoiceModalProps) {
+  const { brand, t } = useBrand();
   if (!isOpen) return null;
 
   return (
@@ -47,24 +49,30 @@ export function OfficialInvoiceModal({
         {/* Printable Document Body */}
         <div className="p-8 sm:p-12 print:p-0">
           {/* Institution Header */}
-          <div className="border-b-2 border-slate-900 pb-6 text-center">
+          <div className="border-b-2 pb-6 text-center" style={{ borderColor: brand.primaryColor }}>
             <div className="mx-auto flex justify-center mb-2">
-              <NwuchasEmblemSvg size={58} />
+              <BrandEmblemSvg size={58} />
             </div>
-            <h1 className="mt-2 text-xl font-black uppercase tracking-wider text-[#8DC63F] sm:text-2xl font-sans">
-              North Western University College
+            <h1
+              className="mt-2 text-xl font-black uppercase tracking-wider sm:text-2xl font-sans"
+              style={{ color: brand.headerBgColor }}
+            >
+              {brand.institutionName}
             </h1>
-            <h2 className="text-xs sm:text-sm font-black tracking-wider text-[#007B99] font-sans mt-0.5">
-              OF HEALTH AND APPLIED SCIENCES
+            <h2
+              className="text-xs sm:text-sm font-bold tracking-wider font-sans mt-0.5"
+              style={{ color: brand.primaryColor }}
+            >
+              {brand.tagline}
             </h2>
             <p className="mt-1 text-xs font-semibold tracking-widest uppercase text-slate-600">
-              Department of Finance &amp; Accounts • Student Fee Ledger Office
+              Department of Finance &amp; Accounts • {t.learnerSingular} Fee Ledger Office
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500 font-sans">
-              {NWUCHAS_IDENTITY.address} • Tel: {NWUCHAS_IDENTITY.primaryPhone}
+              {brand.address}, {brand.city} • Tel: {brand.supportPhone} • {brand.email}
             </p>
             <div className="mt-3 inline-block rounded-full bg-slate-100 px-4 py-1 text-xs font-black uppercase tracking-widest text-slate-800">
-              Official Student Fee Invoice & Payment Schedule
+              Official {t.learnerSingular} Fee Invoice &amp; Payment Schedule
             </div>
           </div>
 
@@ -179,28 +187,26 @@ export function OfficialInvoiceModal({
             </h4>
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
               <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <p className="font-bold text-slate-900">ZANACO Billmaster</p>
-                <p className="mt-1 text-[11px] text-slate-500">Account: <strong>5819382019482</strong></p>
-                <p className="text-[11px] text-slate-500">Branch: <strong>Solwezi Commercial</strong></p>
+                <p className="font-bold text-slate-900">Institutional Bank Transfer</p>
+                <p className="mt-1 text-[11px] text-slate-500">Account Name: <strong>{brand.institutionName}</strong></p>
+                <p className="text-[11px] text-slate-500">Branch: <strong>{brand.city} Commercial</strong></p>
                 <p className="text-[11px] text-slate-500">Ref: <strong>{invoice.studentNumber}</strong></p>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-white p-3">
                 <p className="font-bold text-slate-900">Airtel Money Paybill</p>
-                <p className="mt-1 text-[11px] text-slate-500">Business No: <strong>891244</strong></p>
-                <p className="text-[11px] text-slate-500">Account Name: <strong>NWUCHAS CMIS</strong></p>
+                <p className="mt-1 text-[11px] text-slate-500">Account Name: <strong>{brand.shortName} Finance</strong></p>
                 <p className="text-[11px] text-slate-500">Ref: <strong>{invoice.studentNumber}</strong></p>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-white p-3">
                 <p className="font-bold text-slate-900">MTN MoMo Merchant</p>
-                <p className="mt-1 text-[11px] text-slate-500">Merchant Code: <strong>039182</strong></p>
-                <p className="text-[11px] text-slate-500">Account Name: <strong>NWUCHAS CMIS</strong></p>
+                <p className="mt-1 text-[11px] text-slate-500">Account Name: <strong>{brand.shortName} Finance</strong></p>
                 <p className="text-[11px] text-slate-500">Ref: <strong>{invoice.studentNumber}</strong></p>
               </div>
             </div>
             <p className="mt-3 text-[10px] text-slate-500 italic">
-              Always quote the candidate student number ({invoice.studentNumber}) as reference. Payments reflect in the ledger within 15 minutes via LamtonPay integration.
+              Always quote the {t.learnerSingular.toLowerCase()} number ({invoice.studentNumber}) as payment reference. Payments reconcile automatically into the institutional fee ledger.
             </p>
           </div>
 
@@ -208,15 +214,15 @@ export function OfficialInvoiceModal({
           <div className="mt-10 grid grid-cols-2 gap-8 border-t border-slate-300 pt-6 text-center text-xs">
             <div>
               <div className="h-8 border-b border-dashed border-slate-400 font-serif italic text-slate-700 flex items-end justify-center pb-1">
-                Mr. Clement Banda, CA(Z)
+                Finance Director / Bursar
               </div>
-              <p className="mt-1 font-bold text-slate-900">College Bursar & Chief Financial Officer</p>
+              <p className="mt-1 font-bold text-slate-900">Office of Finance &amp; Treasury</p>
             </div>
             <div>
               <div className="h-8 border-b border-dashed border-slate-400 font-serif italic text-slate-700 flex items-end justify-center pb-1">
-                Dr. George Silwamba
+                {t.officialSignatoryName}
               </div>
-              <p className="mt-1 font-bold text-slate-900">Academic Registrar</p>
+              <p className="mt-1 font-bold text-slate-900">{t.officialSignatoryTitle}</p>
             </div>
           </div>
         </div>

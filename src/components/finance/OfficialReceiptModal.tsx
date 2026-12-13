@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { X, Printer, ShieldCheck, Receipt, CheckCircle2 } from 'lucide-react';
-import { NwuchasEmblemSvg, NWUCHAS_IDENTITY } from '@/components/NwuchasLogo';
+import { BrandEmblemSvg } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 interface OfficialReceiptModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export function OfficialReceiptModal({
   onClose,
   receipt,
 }: OfficialReceiptModalProps) {
+  const { brand, t } = useBrand();
   if (!isOpen) return null;
 
   return (
@@ -64,24 +66,30 @@ export function OfficialReceiptModal({
         {/* Printable Body */}
         <div className="p-8 sm:p-10 print:p-0">
           {/* Header */}
-          <div className="border-b-2 border-slate-900 pb-5 text-center">
+          <div className="border-b-2 pb-5 text-center" style={{ borderColor: brand.primaryColor }}>
             <div className="mx-auto flex justify-center mb-2">
-              <NwuchasEmblemSvg size={52} />
+              <BrandEmblemSvg size={52} />
             </div>
-            <h1 className="mt-2 text-lg font-black uppercase tracking-wider text-[#8DC63F] font-sans">
-              North Western University College
+            <h1
+              className="mt-2 text-lg font-black uppercase tracking-wider font-sans"
+              style={{ color: brand.headerBgColor }}
+            >
+              {brand.institutionName}
             </h1>
-            <h2 className="text-xs font-black tracking-wider text-[#007B99] font-sans mt-0.5">
-              OF HEALTH AND APPLIED SCIENCES
+            <h2
+              className="text-xs font-bold tracking-wider font-sans mt-0.5"
+              style={{ color: brand.primaryColor }}
+            >
+              {brand.tagline}
             </h2>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-600">
-              Bursar's Office • Official Financial Receipt
+              Finance &amp; Treasury Office • Official Financial Receipt
             </p>
             <p className="text-[10px] text-slate-500 font-sans">
-              {NWUCHAS_IDENTITY.address} • Tel: {NWUCHAS_IDENTITY.primaryPhone}
+              {brand.address}, {brand.city} • Tel: {brand.supportPhone}
             </p>
             <div className="mt-3 inline-block rounded-full bg-emerald-50 border border-emerald-300 px-4 py-1 text-xs font-black uppercase tracking-widest text-emerald-800">
-              Official Student Fee Payment Receipt
+              Official {t.learnerSingular} Fee Payment Receipt
             </div>
           </div>
 

@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     const view = searchParams.get('view') || 'suspense'; // 'suspense' or 'batches'
     const status = searchParams.get('status') as SuspenseStatus | null;
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json({ success: false, message: 'Organisation not found' }, { status: 400 });
     }
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json({ success: false, message: 'Organisation not found' }, { status: 400 });
     }

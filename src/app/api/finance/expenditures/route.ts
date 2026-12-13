@@ -1,9 +1,18 @@
 // src/app/api/finance/expenditures/route.ts — Pure Database-Backed Expenditures & Payment Vouchers API
 import { NextResponse } from 'next/server';
 import { prisma } from '@/server/db';
-import { extractAuthHeader, verifyToken } from '@/server/auth';
+import { extractSessionToken, verifyToken } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
+
+const FINANCE_EXPENSE_ROLES = new Set([
+  'PLATFORM_SUPER_ADMIN',
+  'INSTITUTION_ADMIN',
+  'BURSAR',
+  'FINANCE_RECONCILER',
+  'ACCOUNTANT',
+  'SCHOOL_PROPRIETOR',
+]);
 
 export async function GET(req: Request) {
   try {
@@ -11,24 +20,17 @@ export async function GET(req: Request) {
     const category = searchParams.get('category');
     const search = searchParams.get('search')?.toLowerCase();
 
-    const token = extractAuthHeader(req.headers.get('authorization'));
+    const token = extractSessionToken(req.headers);
     const session = token ? verifyToken(token) : null;
 
-    let orgId = session?.organisationId;
-    if (!orgId) {
-      const org = await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } });
-      orgId = org?.id || null;
+    if (!session?.organisationId) {
+      return NextResponse.json(
+        { success: false, message: 'Authentication required to view expenditure vouchers.', code: 'UNAUTHORIZED' },
+        { status: 401 }
+      );
     }
 
-    if (!orgId) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          expenditures: [],
-          summary: { totalCount: 0, totalDisbursedZMW: 0, pendingApprovalZMW: 0, categoryTotals: {} },
-        },
-      });
-    }
+    const orgId = session.organisationId;
 
     const records = await prisma.moduleWorkspaceRecord.findMany({
       where: {
@@ -111,8 +113,22 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const token = extractAuthHeader(req.headers.get('authorization'));
+    const token = extractSessionToken(req.headers);
     const session = token ? verifyToken(token) : null;
+    if (!session?.organisationId) {
+      return NextResponse.json(
+        { success: false, message: 'Authentication required to record expenditure vouchers.', code: 'UNAUTHORIZED' },
+        { status: 401 }
+      );
+    }
+
+    if (!session.isSuperAdmin && !FINANCE_EXPENSE_ROLES.has(String(session.role))) {
+      return NextResponse.json(
+        { success: false, message: 'Forbidden: Only authorised finance officers may create expenditure vouchers.', code: 'FORBIDDEN' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     if (!body.title || !body.amountZMW || !body.vendorName) {
@@ -122,18 +138,7 @@ export async function POST(req: Request) {
       );
     }
 
-    let orgId = session?.organisationId;
-    if (!orgId) {
-      const org = await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } });
-      orgId = org?.id || null;
-    }
-
-    if (!orgId) {
-      return NextResponse.json(
-        { success: false, message: 'NWUCHAS institution scope required.' },
-        { status: 400 }
-      );
-    }
+    const orgId = session.organisationId;
 
     const voucherSeq = Date.now().toString().slice(-4);
     const voucherNumber = `PV-2026-${voucherSeq}`;
@@ -168,7 +173,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Expenditure voucher successfully persisted to NWUCHAS database.',
+      message: 'Expenditure voucher successfully persisted to institutional database.',
       data: {
         id: created.id,
         title: created.title,

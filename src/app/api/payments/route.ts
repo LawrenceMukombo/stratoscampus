@@ -9,10 +9,7 @@ import { hasPermission } from '@/server/authorization';
 export async function GET(req: NextRequest) {
   const token = extractSessionToken(req.headers);
   const session = token ? verifyToken(token) : null;
-  const fallbackOrg =
-    (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } })) ||
-    (await prisma.organisation.findFirst());
-  const organisationId = session?.organisationId || fallbackOrg?.id;
+  const organisationId = session?.organisationId;
   if (!organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }
@@ -29,13 +26,14 @@ export async function GET(req: NextRequest) {
     });
 
     const learners = await p.learner.findMany({
+      where: { organisationId },
       select: { id: true, studentNumber: true, firstName: true, lastName: true },
       orderBy: { studentNumber: 'asc' },
       take: 60,
     });
 
     const invoices = await p.invoice.findMany({
-      where: { balance: { gt: 0 } },
+      where: { organisationId, balance: { gt: 0 } },
       select: { id: true, invoiceNumber: true, totalAmount: true, balance: true, learnerId: true },
       orderBy: { issuedDate: 'desc' },
       take: 60,
@@ -68,10 +66,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const token = extractSessionToken(req.headers);
   const session = token ? verifyToken(token) : null;
-  const fallbackOrg =
-    (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } })) ||
-    (await prisma.organisation.findFirst());
-  const organisationId = session?.organisationId || fallbackOrg?.id;
+  const organisationId = session?.organisationId;
   if (!organisationId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }

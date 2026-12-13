@@ -132,7 +132,7 @@ export function FinanceConsole({
           lines: [
             { category: 'TUITION', description: 'Semester 1 Tuition Fee', amountZMW: 6500 },
             { category: 'CLINICAL', description: 'Hospital Ward Rotation & Skills Lab', amountZMW: 1800 },
-            { category: 'REGISTRATION', description: 'NMCZ Council Indexing Fee', amountZMW: 1200 },
+            { category: 'REGISTRATION', description: 'Accreditation & Regulatory Indexing Fee', amountZMW: 1200 },
           ],
           totalZMW: 9500,
           paidZMW: 3500,
@@ -151,7 +151,7 @@ export function FinanceConsole({
           issuedDate: '2026-10-12',
           lines: [
             { category: 'TUITION', description: 'Semester 1 Clinical Medicine Tuition', amountZMW: 6800 },
-            { category: 'CLINICAL', description: 'Solwezi General Hospital Clinical Quota', amountZMW: 2000 },
+            { category: 'CLINICAL', description: 'Partner Training Site & Practical Placement Quota', amountZMW: 2000 },
             { category: 'HOSTEL', description: 'Campus Residence Hall Accommodation', amountZMW: 2000 },
           ],
           totalZMW: 10800,
@@ -172,7 +172,7 @@ export function FinanceConsole({
           lines: [
             { category: 'TUITION', description: 'Semester 1 Tuition Fee', amountZMW: 6500 },
             { category: 'CLINICAL', description: 'Hospital Ward Rotation & Skills Lab', amountZMW: 1800 },
-            { category: 'REGISTRATION', description: 'NMCZ Council Indexing Fee', amountZMW: 1200 },
+            { category: 'REGISTRATION', description: 'Accreditation & Regulatory Indexing Fee', amountZMW: 1200 },
           ],
           totalZMW: 9500,
           paidZMW: 0,
@@ -239,7 +239,7 @@ export function FinanceConsole({
       allocations: [
         { item: 'Tuition Fee', amountZMW: 6500 },
         { item: 'Clinical Placement', amountZMW: 1800 },
-        { item: 'NMCZ Council Indexing', amountZMW: 1200 },
+        { item: 'Accreditation & Indexing', amountZMW: 1200 },
       ],
     },
     {
@@ -336,7 +336,7 @@ export function FinanceConsole({
       id: 'jv-2',
       journalRef: 'JV-2026-0042',
       date: '2026-10-23',
-      description: 'Solwezi General Hospital MoU Clinical Teaching Quota Payment',
+      description: 'Partner Training Site MoU Practical Attachment Quota Payment',
       totalAmount: 12000,
       postedBy: 'Clement Banda, Bursar',
       lines: [

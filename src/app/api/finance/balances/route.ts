@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { FinanceService } from '@/server/services/finance.service';
 import { prisma } from '@/server/db';
-import { extractAuthHeader, verifyToken } from '@/server/auth';
+import { extractSessionToken, verifyToken } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,24 +15,17 @@ export async function GET(req: Request) {
     const campus = searchParams.get('campus') || undefined;
     const status = searchParams.get('status') || undefined;
 
-    const token = extractAuthHeader(req.headers.get('authorization'));
+    const token = extractSessionToken(req.headers);
     const session = token ? verifyToken(token) : null;
 
-    let orgId = session?.organisationId;
-    if (!orgId && orgCode) {
-      const org = await prisma.organisation.findUnique({ where: { code: orgCode } });
-      orgId = org?.id || null;
-    }
-    if (!orgId) {
-      const nwuchasOrg = await prisma.organisation.findFirst({
-        where: { code: 'NWUCHAS' },
-      });
-      orgId = nwuchasOrg?.id || null;
+    if (!session?.organisationId) {
+      return NextResponse.json(
+        { success: false, message: 'Authentication required to view learner fee balances.', code: 'UNAUTHORIZED' },
+        { status: 401 }
+      );
     }
 
-    if (!orgId) {
-      return NextResponse.json({ success: true, data: [], totalCount: 0 });
-    }
+    const orgId = session.organisationId;
 
     const balances = await FinanceService.getAllLearnersFeeBalances(orgId, { classId, status, search });
 

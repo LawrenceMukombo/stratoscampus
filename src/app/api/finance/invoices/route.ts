@@ -47,7 +47,10 @@ export async function GET(request: Request) {
     const status = searchParams.get('status');
 
     // Tenant isolation
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
+    if (!orgId) {
+      return NextResponse.json({ success: false, message: 'Active institution session required.', code: 'UNAUTHORIZED' }, { status: 401 });
+    }
 
     // RBAC: Students can only view their own ledger
     const isFinanceStaff = FINANCE_STAFF_ROLES.includes(session.role as string);
@@ -185,10 +188,10 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { learnerId, termId, dueDate, lines, invoiceNumber, idempotencyKey } = body;
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json(
-        { success: false, message: 'NWUCHAS Organisation not found' },
+        { success: false, message: 'Active institution organisation not found' },
         { status: 400 }
       );
     }

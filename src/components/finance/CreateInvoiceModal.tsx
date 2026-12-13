@@ -57,7 +57,7 @@ export function CreateInvoiceModal({
       enrolledCount: 120,
       tuition: 6500,
       clinical: 1800,
-      council: 'NMCZ_INDEXING',
+      council: 'REGULATORY_INDEXING',
     },
     {
       id: 'cohort-cm-2026-jan',
@@ -68,7 +68,7 @@ export function CreateInvoiceModal({
       enrolledCount: 80,
       tuition: 6800,
       clinical: 1900,
-      council: 'HPCZ_INDEXING',
+      council: 'ACCREDITATION_INDEXING',
     },
     {
       id: 'cohort-dpharm-2026-jan',
@@ -79,7 +79,7 @@ export function CreateInvoiceModal({
       enrolledCount: 60,
       tuition: 6200,
       clinical: 1400,
-      council: 'HPCZ_INDEXING',
+      council: 'ACCREDITATION_INDEXING',
     },
   ]);
   const [selectedCohortId, setSelectedCohortId] = useState<string>('cohort-rn-2026-jan');
@@ -108,7 +108,7 @@ export function CreateInvoiceModal({
   const [lines, setLines] = useState([
     { category: 'TUITION', description: 'Semester 1 Tuition Fee', amountZMW: 6500 },
     { category: 'CLINICAL_PRACTICUM', description: 'Clinical Placement & Hospital Facility Fee', amountZMW: 1800 },
-    { category: 'NMCZ_INDEXING', description: 'NMCZ Statutory Council Indexing & Logbook', amountZMW: 1200 },
+    { category: 'REGULATORY_INDEXING', description: 'Regulatory Accreditation & Logbook Fee', amountZMW: 1200 },
     { category: 'SKILLS_LAB', description: 'Clinical Simulation Skills Lab Consumables', amountZMW: 850 },
   ]);
 
@@ -335,7 +335,7 @@ export function CreateInvoiceModal({
                     onChange={(e) => setResidencyType(e.target.value)}
                     className="mt-1 w-full rounded-lg border border-cyan-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-cyan-700 focus:outline-none"
                   >
-                    <option value="DAY_SCHOLAR">Day Scholar (Solwezi / Manyama Area)</option>
+                    <option value="DAY_SCHOLAR">Day Learner (Off-Campus)</option>
                     <option value="HOSTEL_RESIDENT">Hostel Resident (Florence Nightingale Hall)</option>
                     <option value="IN_SERVICE">In-Service Registered Nurse / Clinical Officer Upgrade</option>
                     <option value="INTERNATIONAL">International / SADC Regional Student</option>
@@ -388,10 +388,10 @@ export function CreateInvoiceModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => addPreset('NMCZ_INDEXING', 'NMCZ Nursing Statutory Council Indexing', 1200)}
+                  onClick={() => addPreset('REGULATORY_INDEXING', 'Accreditation & Regulatory Indexing Fee', 1200)}
                   className="rounded bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-200"
                 >
-                  + NMCZ (K1,200)
+                  + Indexing (1,200)
                 </button>
                 <button
                   type="button"

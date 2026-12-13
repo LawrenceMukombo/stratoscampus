@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json({ success: false, message: 'Organisation not found' }, { status: 400 });
     }
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { learnerId, docketType, termOrSemester } = body;
 
-    const orgId = session.organisationId || (await prisma.organisation.findFirst({ where: { code: 'NWUCHAS' } }))?.id;
+    const orgId = session.organisationId;
     if (!orgId) {
       return NextResponse.json({ success: false, message: 'Organisation not found' }, { status: 400 });
     }

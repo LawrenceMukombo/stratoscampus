@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { X, Printer, ShieldCheck, Award, FileText, CheckCircle2, GraduationCap } from 'lucide-react';
-import { NwuchasEmblemSvg, NWUCHAS_IDENTITY } from '@/components/NwuchasLogo';
+import { BrandEmblemSvg } from '@/components/branding/BrandLogo';
+import { useBrand } from '@/components/branding/BrandProvider';
 
 interface TranscriptItem {
   code: string;
@@ -33,8 +34,10 @@ export function OfficialTranscriptModal({
   results,
   onClose,
 }: OfficialTranscriptModalProps) {
+  const { brand, t } = useBrand();
+  const year = new Date().getFullYear();
   const issueDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const refNumber = `NWU/EXAM/TRANS/2026/${student.studentNumber.replace('NWU-', '')}`;
+  const refNumber = `${brand.institutionCode}/EXAM/TRANS/${year}/${student.studentNumber}`;
 
   const totalCredits = results.reduce((acc, r) => acc + (r.credits || 0), 0);
   const avgScore = results.length > 0
@@ -69,27 +72,33 @@ export function OfficialTranscriptModal({
         {/* Official Printable Academic Document */}
         <div className="mt-6 text-slate-800 print:mt-0 font-serif leading-relaxed">
           {/* Letterhead */}
-          <div className="text-center border-b-2 border-[#007B99] pb-5">
+          <div className="text-center border-b-2 pb-5" style={{ borderColor: brand.primaryColor }}>
             <div className="mx-auto flex justify-center mb-2">
-              <NwuchasEmblemSvg size={60} />
+              <BrandEmblemSvg size={60} />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#8DC63F] font-sans">
-              North Western University College
+            <h1
+              className="text-xl sm:text-2xl font-black uppercase tracking-wider font-sans"
+              style={{ color: brand.headerBgColor }}
+            >
+              {brand.institutionName}
             </h1>
-            <h2 className="text-xs sm:text-sm font-black tracking-wider text-[#007B99] font-sans mt-0.5">
-              OF HEALTH AND APPLIED SCIENCES
+            <h2
+              className="text-xs sm:text-sm font-bold tracking-wider font-sans mt-0.5"
+              style={{ color: brand.primaryColor }}
+            >
+              {brand.tagline}
             </h2>
             <p className="mt-1 text-xs text-slate-600 font-sans">
-              {NWUCHAS_IDENTITY.address}
+              {brand.address}, {brand.city}, {brand.country}
             </p>
             <p className="text-[11px] font-sans text-slate-500 mt-0.5">
-              Tel: {NWUCHAS_IDENTITY.primaryPhone} • Email: {NWUCHAS_IDENTITY.email} • Web: {NWUCHAS_IDENTITY.website}
+              Tel: {brand.supportPhone} • Email: {brand.email} • Web: {brand.websiteUrl}
             </p>
             <h3 className="mt-4 text-base font-bold uppercase tracking-widest text-slate-900 underline underline-offset-4">
-              Official Statement of Examination Results
+              Official Statement of Assessment Results
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              Senate Board of Examiners Approved Record • Issue Ref: <span className="font-mono font-bold text-emerald-800">{refNumber}</span>
+              Academic Board Approved Record • Issue Ref: <span className="font-mono font-bold text-emerald-800">{refNumber}</span>
             </p>
           </div>
 
@@ -109,7 +118,7 @@ export function OfficialTranscriptModal({
             </div>
             <div>
               <span className="text-slate-500 block uppercase tracking-wider text-[10px] font-bold">Cohort &amp; Intake Session</span>
-              <strong className="text-slate-800">{student.cohort || 'RN-2026-JAN'} (2026 Academic Year)</strong>
+              <strong className="text-slate-800">{student.cohort || `${brand.institutionCode}-${year}`} ({year} Academic Year)</strong>
             </div>
           </div>
 
@@ -175,20 +184,20 @@ export function OfficialTranscriptModal({
           {/* Official Signatures */}
           <div className="mt-10 grid grid-cols-2 gap-8 border-t border-slate-200 pt-6 text-xs">
             <div className="text-center">
-              <div className="mx-auto mb-2 font-serif italic text-emerald-900 text-sm font-semibold">
-                Dr. Kelvin Silwamba
+              <div className="mx-auto mb-2 font-serif italic text-slate-800 text-sm font-semibold">
+                Chair, Board of Examiners
               </div>
-              <p className="font-bold text-slate-900">Dr. Kelvin Silwamba, MBChB, MSc</p>
-              <p className="text-slate-500 text-[11px]">Dean of Academic Faculty / Chair of Board of Examiners</p>
+              <p className="font-bold text-slate-900">Head of Academic Delivery</p>
+              <p className="text-slate-500 text-[11px]">Board of Examiners &amp; Moderation</p>
               <p className="text-slate-400 text-[10px] mt-1 font-sans">Date: {issueDate}</p>
             </div>
 
             <div className="text-center">
-              <div className="mx-auto mb-2 font-serif italic text-emerald-900 text-sm font-semibold">
-                Dr. George Silwamba
+              <div className="mx-auto mb-2 font-serif italic text-slate-800 text-sm font-semibold">
+                {t.officialSignatoryName}
               </div>
-              <p className="font-bold text-slate-900">Dr. George Silwamba, PhD</p>
-              <p className="text-slate-500 text-[11px]">Academic Registrar &amp; College Secretary</p>
+              <p className="font-bold text-slate-900">{t.officialSignatoryName}</p>
+              <p className="text-slate-500 text-[11px]">{t.officialSignatoryTitle}</p>
               <p className="text-slate-400 text-[10px] mt-1 font-sans">Date: {issueDate}</p>
             </div>
           </div>
@@ -197,7 +206,7 @@ export function OfficialTranscriptModal({
           <div className="mt-8 border-t border-slate-200 pt-4 flex items-center justify-between text-[11px] font-sans text-slate-500">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-700" />
-              <span>Verified NWUCHAS Academic Registry Digital Record • SHA-256 Validated</span>
+              <span>Verified {brand.shortName} Academic Registry Digital Record • Audit Verified</span>
             </div>
             <span>Page 1 of 1</span>
           </div>

@@ -386,7 +386,7 @@ export function AcademicsConsole({
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Accredited Programmes</p>
           <p className="mt-2 text-2xl font-bold text-slate-900">{programmes.length || 4}</p>
           <span className="mt-2 inline-flex items-center text-xs text-slate-600">
-            <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-cyan-700" /> NMCZ & HPCZ Accredited
+            <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-cyan-700" /> Quality Assured &amp; Accredited Curricula
           </span>
         </div>
 
@@ -493,7 +493,7 @@ export function AcademicsConsole({
       {activeTab === 'programmes' && (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {programmes.map((p) => {
-            const council = p.accreditingCouncil || (p.code?.includes('NUR') ? 'NMCZ' : 'HPCZ');
+            const council = p.accreditingCouncil || 'Accredited';
             const enrolled = p.code === 'DRN' ? 185 : p.code === 'DCM' ? 140 : p.code === 'DPHARM' ? 95 : 60;
             const clinHours = p.code === 'DRN' ? 1600 : p.code === 'DCM' ? 1800 : p.code === 'BScN' ? 2200 : 1200;
 

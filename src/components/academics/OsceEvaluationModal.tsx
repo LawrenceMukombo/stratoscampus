@@ -17,7 +17,7 @@ export function OsceEvaluationModal({
   onSaved,
 }: OsceEvaluationModalProps) {
   const [selectedLearnerId, setSelectedLearnerId] = useState<string>(learners[0]?.id || '');
-  const [examinerName, setExaminerName] = useState<string>('Dr. Kelvin Silwamba');
+  const [examinerName, setExaminerName] = useState<string>('');
   const [checkedRubrics, setCheckedRubrics] = useState<Record<number, boolean>>({});
   const [feedback, setFeedback] = useState<string>('Candidate demonstrated excellent patient rapport and correct aseptic technique.');
   const [busy, setBusy] = useState<boolean>(false);
